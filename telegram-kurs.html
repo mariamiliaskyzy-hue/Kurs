@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Жасанды интеллект 0.2</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0b0b0f; --card:#16161d; --card2:#1d1d26; --line:#2a2a36;
+    --text:#f4f4f7; --muted:#9a9aab; --accent:#e0486b; --accent2:#ff8a5c; --ok:#3ccf8e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;padding:18px 16px 40px}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:700;font-size:20px;overflow:hidden;flex-shrink:0}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .hello{font-size:13px;color:var(--muted)}
+  .name{font-size:18px;font-weight:700}
+  .badge{display:inline-block;margin-top:4px;font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(224,72,107,.15);color:var(--accent);border:1px solid rgba(224,72,107,.35)}
+  .hero{background:linear-gradient(135deg,#2a0f19,#1a1020 60%,#141018);border:1px solid #3a1a28;border-radius:20px;padding:18px;margin-bottom:22px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(224,72,107,.35),transparent 70%)}
+  .hero small{color:var(--accent2);font-size:12px;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+  .hero h1{font-size:22px;margin:6px 0 4px}
+  .hero p{color:var(--muted);font-size:13px}
+  .bar{height:8px;background:#2b2030;border-radius:8px;margin-top:14px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:8px;transition:width .4s}
+  .prog{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  h2{font-size:16px;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:transform .15s}
+  .mod:active{transform:scale(.97)}
+  .cover{height:92px;border-radius:12px;display:grid;place-items:center;font-size:40px;margin-bottom:10px;position:relative}
+  .num{position:absolute;left:8px;top:6px;font-size:11px;color:rgba(255,255,255,.7);font-weight:600}
+  .cnt{position:absolute;right:8px;bottom:6px;font-size:10px;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:10px}
+  .mod b{font-size:13px;line-height:1.25;display:block}
+  .mod span{font-size:11px;color:var(--muted)}
+  .help{margin-top:22px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--text)}
+  .help .ic{font-size:26px}
+  .help b{font-size:14px}.help div span{display:block;font-size:12px;color:var(--muted)}
+  /* module page */
+  #page{display:none}
+  .back{background:none;border:none;color:var(--accent);font-size:15px;margin-bottom:14px;cursor:pointer}
+  .phead{border-radius:18px;padding:18px;margin-bottom:16px}
+  .phead .e{font-size:38px}
+  .phead h1{font-size:21px;margin:6px 0 2px}
+  .phead p{font-size:13px;opacity:.85}
+  .les{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .ln{width:36px;height:36px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
+  .les.done .ln{background:rgba(60,207,142,.15);color:var(--ok)}
+  .lt{flex:1;font-size:14px;line-height:1.3;cursor:pointer}
+  .lt small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;cursor:pointer;flex-shrink:0;font-size:13px}
+  .les.done .chk{background:var(--ok);border-color:var(--ok);color:#06140d}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#24242e;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:13px;transition:transform .3s}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <div class="top">
+    <div class="avatar" id="av">С</div>
+    <div>
+      <div class="hello">Сәлеметсіз бе 👋</div>
+      <div class="name" id="uname">Оқушы</div>
+      <div class="badge">⭐ Оқушы · өмірлік доступ</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <small>Symbat Kostanay курсы</small>
+    <h1>Жасанды интеллект 0.2</h1>
+    <p>Нөлден бастап AI видео, сайт, ән және тапсырыстар</p>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="prog"><span id="progText">0 / 34 сабақ</span><span id="progPct">0%</span></div>
+  </div>
+
+  <h2>Бөлімдер</h2>
+  <div class="grid" id="grid"></div>
+
+  <a class="help" id="helpBtn" href="#">
+    <div class="ic">💬</div>
+    <div><b>Сұрақ қою / кері байланыс</b><span>Сымбатқа тікелей жазу</span></div>
+  </a>
+</div>
+
+<div id="page">
+  <button class="back" id="backBtn">‹ Артқа</button>
+  <div class="phead" id="phead"></div>
+  <div id="list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   ✏️ ОСЫ ЖЕРДІ ӨЗГЕРТЕСІЗ
+   link: "" ішіне каналдағы сабақтың сілтемесін қойыңыз
+   (мысалы: "https://t.me/c/1234567890/15")
+   ========================================================= */
+const HELP_LINK = "https://wa.me/77478930244";
+
+const MODULES = [
+  { id:1, emoji:"🧠", title:"Фундамент", sub:"AI-мен танысу", grad:"linear-gradient(135deg,#3b1424,#1c0f18)",
+    lessons:[
+      {n:1,  t:"ChatGPT-мен танысу", link:"https://t.me/c/4448667576/4"},
+      {n:2,  t:"Gemini-мен танысу", link:"https://t.me/c/4448667576/5"},
+      {n:10, t:"Gemini-ді жүктеу және тіркелу", link:"https://t.me/c/4448667576/19"},
+      {n:14, t:"AI арқылы өз түріңізбен сурет жасау", link:"https://t.me/c/4448667576/24"},
+      {n:24, t:"Нейромодель жасау", link:"https://t.me/c/4448667576/44"},
+    ]},
+  { id:2, emoji:"🎬", title:"AI видео жасау", sub:"Flow, Kling, стильдер", grad:"linear-gradient(135deg,#3a2210,#1b120c)",
+    lessons:[
+      {n:6,  t:"Flow арқылы видео жасау", link:"https://t.me/c/4448667576/11"},
+      {n:16, t:"Жаңартылған Flow-мен видео жасау", link:"https://t.me/c/4448667576/27"},
+      {n:7,  t:"Референс арқылы AI видео жасау", link:"https://t.me/c/4448667576/12"},
+      {n:9,  t:"Референс видео: Telegram бот, Kling Motion", link:"https://t.me/c/4448667576/14"},
+      {n:20, t:"Kling Omni: өзіңізді сүйікті фильмге енгізу", link:"https://t.me/c/4448667576/31"},
+      {n:17, t:"Pixar стиліндегі заттарды сөйлету", link:"https://t.me/c/4448667576/28"},
+      {n:33, t:"Мультфильм стильдері", link:"https://t.me/c/4448667576/76"},
+      {n:30, t:"AI сериал жасау", link:"https://t.me/c/4448667576/59"},
+    ]},
+  { id:3, emoji:"🔥", title:"Тренд және тапсырыс видеолары", sub:"Ақша табатын видеолар", grad:"linear-gradient(135deg,#3d0f2e,#1a0d18)",
+    lessons:[
+      {n:3,  t:"Love Story жасау", link:"https://t.me/c/4448667576/6"},
+      {n:15, t:"Тренд видео", link:"https://t.me/c/4448667576/25"},
+      {n:23, t:"«Человек-паук» тренді", link:"https://t.me/c/4448667576/40"},
+      {n:29, t:"Гендер-пати видеосын жасау", link:"https://t.me/c/4448667576/55"},
+      {n:31, t:"UGC видео жасау", link:"https://t.me/c/4448667576/63"},
+      {n:34, t:"Жарнамалық видео жасау", link:""},
+      {n:32, t:"AI арқылы тауарға карточка жасау", link:"https://t.me/c/4448667576/64"},
+    ]},
+  { id:4, emoji:"🎧", title:"Монтаж, дыбыс, ән", sub:"CapCut, Suno", grad:"linear-gradient(135deg,#102a3a,#0c151b)",
+    lessons:[
+      {n:4,  t:"CapCut-та монтаж жасау", link:"https://t.me/c/4448667576/8"},
+      {n:5,  t:"Қазақша дыбыстау", link:"https://t.me/c/4448667576/9"},
+      {n:8,  t:"CapCut арқылы субтитр қою", link:"https://t.me/c/4448667576/13"},
+      {n:21, t:"CapCut шаблондарымен жылдам монтаж", link:"https://t.me/c/4448667576/32"},
+      {n:18, t:"Suno AI арқылы ән жазу", link:"https://t.me/c/4448667576/29"},
+      {n:19, t:"Әнге арналған сурет жасау", link:"https://t.me/c/4448667576/30"},
+    ]},
+  { id:5, emoji:"💌", title:"Сайт және шақыру", sub:"Тапсырысқа дайын", grad:"linear-gradient(135deg,#2a1640,#140e1e)",
+    lessons:[
+      {n:11, t:"Gemini арқылы сайт-шақыру жасау", link:"https://t.me/c/4448667576/21"},
+      {n:12, t:"Gamma AI арқылы сайт жасау", link:"https://t.me/c/4448667576/22"},
+      {n:13, t:"CapCut шаблоны арқылы шақыру жасау", link:"https://t.me/c/4448667576/23"},
+      {n:22, t:"Vercel AI арқылы сайт-шақыру жасау", link:"https://t.me/c/4448667576/36"},
+    ]},
+  { id:6, emoji:"🍎", title:"Мұғалімдерге", sub:"Сабаққа арналған AI", grad:"linear-gradient(135deg,#12331f,#0c1710)",
+    lessons:[
+      {n:25, t:"Canva-мен презентация жасау", link:"https://t.me/c/4448667576/50"},
+      {n:26, t:"Сабаққа арналған ойындар жасау", link:"https://t.me/c/4448667576/51"},
+      {n:27, t:"Презентация-сайт жасау", link:"https://t.me/c/4448667576/52"},
+      {n:28, t:"Сабаққа арналған көрнекілік жасау", link:"https://t.me/c/4448667576/53"},
+    ]},
+];
+/* ========================================================= */
+
+const tg = window.Telegram && window.Telegram.WebApp;
+const TOTAL = MODULES.reduce((s,m)=>s+m.lessons.length,0);
+let done = new Set();
+
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#0b0b0f"); tg.setBackgroundColor("#0b0b0f"); } catch(e){}
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u) {
+    document.getElementById("uname").textContent = u.first_name || "Оқушы";
+    const av = document.getElementById("av");
+    if (u.photo_url) av.innerHTML = '<img src="'+u.photo_url+'" alt="">';
+    else av.textContent = (u.first_name||"О")[0];
+  }
+}
+
+/* прогресс сақтау */
+function save(){
+  const v = JSON.stringify([...done]);
+  try { if (tg && tg.CloudStorage) tg.CloudStorage.setItem("done", v); } catch(e){}
+  try { localStorage.setItem("done", v); } catch(e){}
+}
+function load(cb){
+  const fromLocal = () => { try { done = new Set(JSON.parse(localStorage.getItem("done")||"[]")); } catch(e){} cb(); };
+  try {
+    if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) {
+      tg.CloudStorage.getItem("done", (err,val)=>{
+        if (!err && val) { try { done = new Set(JSON.parse(val)); } catch(e){} cb(); }
+        else fromLocal();
+      });
+      return;
+    }
+  } catch(e){}
+  fromLocal();
+}
+
+function toast(t){
+  const el = document.getElementById("toast");
+  el.textContent = t; el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"), 1800);
+}
+
+function openLink(url){
+  if (!url) { toast("Бұл сабақ жақында ашылады ✨"); return; }
+  if (tg) {
+    if (url.startsWith("https://t.me/")) tg.openTelegramLink(url);
+    else tg.openLink(url);
+  } else window.open(url, "_blank");
+}
+
+function renderHome(){
+  const g = document.getElementById("grid");
+  g.innerHTML = "";
+  MODULES.forEach((m,i)=>{
+    const d = m.lessons.filter(l=>done.has(l.n)).length;
+    const el = document.createElement("div");
+    el.className = "mod";
+    el.innerHTML = `<div class="cover" style="background:${m.grad}">
+        <span class="num">0${i+1}</span>${m.emoji}<span class="cnt">${m.lessons.length} сабақ</span></div>
+      <b>${m.title}</b><span>${d ? d+" / "+m.lessons.length+" өтілді" : m.sub}</span>`;
+    el.onclick = ()=>openModule(m);
+    g.appendChild(el);
+  });
+  const pct = Math.round(done.size / TOTAL * 100);
+  document.getElementById("barFill").style.width = pct+"%";
+  document.getElementById("progText").textContent = done.size+" / "+TOTAL+" сабақ";
+  document.getElementById("progPct").textContent = pct+"%";
+}
+
+let current = null;
+function openModule(m){
+  current = m;
+  document.getElementById("home").style.display = "none";
+  document.getElementById("page").style.display = "block";
+  document.getElementById("phead").style.background = m.grad;
+  document.getElementById("phead").innerHTML =
+    `<div class="e">${m.emoji}</div><h1>${m.title}</h1><p>${m.lessons.length} сабақ · ${m.sub}</p>`;
+  renderList();
+  window.scrollTo(0,0);
+  if (tg) { tg.BackButton.show(); }
+}
+function renderList(){
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  current.lessons.forEach(l=>{
+    const row = document.createElement("div");
+    row.className = "les" + (done.has(l.n) ? " done" : "");
+    row.innerHTML = `<div class="ln">${l.n}</div>
+      <div class="lt">${l.t}<small>${l.link ? "▶ Сабақты ашу" : "Жақында"}</small></div>
+      <button class="chk" aria-label="өтілді">✓</button>`;
+    row.querySelector(".lt").onclick = ()=>openLink(l.link);
+    row.querySelector(".chk").onclick = ()=>{
+      if (done.has(l.n)) done.delete(l.n); else { done.add(l.n); toast("Керемет! Сабақ өтілді 🎉"); }
+      try { tg && tg.HapticFeedback.impactOccurred("light"); } catch(e){}
+      save(); renderList();
+    };
+    list.appendChild(row);
+  });
+}
+function goHome(){
+  document.getElementById("page").style.display = "none";
+  document.getElementById("home").style.display = "block";
+  if (tg) tg.BackButton.hide();
+  renderHome();
+}
+document.getElementById("backBtn").onclick = goHome;
+if (tg) tg.BackButton.onClick(goHome);
+document.getElementById("helpBtn").onclick = (e)=>{ e.preventDefault(); openLink(HELP_LINK); };
+
+load(renderHome);
+</script>
+</body>
+</html>

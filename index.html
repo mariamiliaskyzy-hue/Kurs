@@ -2,271 +2,948 @@
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Жасанды интеллект 0.2</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SYMBAT.AI · Сымбат: жасанды интеллект маманы</title>
+<meta name="description" content="Сымбат: жасанды интеллект маманы. AI видеолар, нейрофотосессия, Love Story, жарнама және AI курстары.">
+<meta name="theme-color" content="#1a0b14">
+<meta property="og:title" content="SYMBAT.AI · AI видео және курстар">
+<meta property="og:description" content="Жасанды интеллект арқылы видео жасаймын және сізге де нөлден үйретемін.">
+<meta property="og:image" content="media/symbat.jpg">
+
+<!-- Шрифттер: Unbounded (тақырыптар) + Montserrat (мәтін). Екеуі де қазақ әріптерін (ә, ғ, қ, ң, ө, ұ, ү, һ, і) қолдайды -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
+
 <style>
-  :root{
-    --bg:#0b0b0f; --card:#16161d; --card2:#1d1d26; --line:#2a2a36;
-    --text:#f4f4f7; --muted:#9a9aab; --accent:#e0486b; --accent2:#ff8a5c; --ok:#3ccf8e;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;padding:18px 16px 40px}
-  .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:700;font-size:20px;overflow:hidden;flex-shrink:0}
-  .avatar img{width:100%;height:100%;object-fit:cover}
-  .hello{font-size:13px;color:var(--muted)}
-  .name{font-size:18px;font-weight:700}
-  .badge{display:inline-block;margin-top:4px;font-size:11px;padding:3px 9px;border-radius:20px;background:rgba(224,72,107,.15);color:var(--accent);border:1px solid rgba(224,72,107,.35)}
-  .hero{background:linear-gradient(135deg,#2a0f19,#1a1020 60%,#141018);border:1px solid #3a1a28;border-radius:20px;padding:18px;margin-bottom:22px;position:relative;overflow:hidden}
-  .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(224,72,107,.35),transparent 70%)}
-  .hero small{color:var(--accent2);font-size:12px;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
-  .hero h1{font-size:22px;margin:6px 0 4px}
-  .hero p{color:var(--muted);font-size:13px}
-  .bar{height:8px;background:#2b2030;border-radius:8px;margin-top:14px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:8px;transition:width .4s}
-  .prog{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
-  h2{font-size:16px;margin:0 0 12px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .mod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:transform .15s}
-  .mod:active{transform:scale(.97)}
-  .cover{height:92px;border-radius:12px;display:grid;place-items:center;font-size:40px;margin-bottom:10px;position:relative}
-  .num{position:absolute;left:8px;top:6px;font-size:11px;color:rgba(255,255,255,.7);font-weight:600}
-  .cnt{position:absolute;right:8px;bottom:6px;font-size:10px;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:10px}
-  .mod b{font-size:13px;line-height:1.25;display:block}
-  .mod span{font-size:11px;color:var(--muted)}
-  .help{margin-top:22px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--text)}
-  .help .ic{font-size:26px}
-  .help b{font-size:14px}.help div span{display:block;font-size:12px;color:var(--muted)}
-  /* module page */
-  #page{display:none}
-  .back{background:none;border:none;color:var(--accent);font-size:15px;margin-bottom:14px;cursor:pointer}
-  .phead{border-radius:18px;padding:18px;margin-bottom:16px}
-  .phead .e{font-size:38px}
-  .phead h1{font-size:21px;margin:6px 0 2px}
-  .phead p{font-size:13px;opacity:.85}
-  .les{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-  .ln{width:36px;height:36px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0}
-  .les.done .ln{background:rgba(60,207,142,.15);color:var(--ok)}
-  .lt{flex:1;font-size:14px;line-height:1.3;cursor:pointer}
-  .lt small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
-  .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;cursor:pointer;flex-shrink:0;font-size:13px}
-  .les.done .chk{background:var(--ok);border-color:var(--ok);color:#06140d}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#24242e;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:13px;transition:transform .3s}
-  .toast.show{transform:translateX(-50%) translateY(0)}
+/* =========================================================
+   ТҮСТЕР ЖӘНЕ НЕГІЗГІ БАПТАУЛАР
+   ========================================================= */
+:root{
+  --bg:#1a0b14;          /* қою түнгі фон (қара-бордо) */
+  --bg2:#240f1c;
+  --pink:#ff2d87;        /* hot pink */
+  --rose:#f7a8c4;        /* розовое золото */
+  --lav:#ffd1e8;         /* ашық лаванда-розовый */
+  --magenta:#c8157a;
+  --text:#fff3f9;
+  --muted:#c9a6b9;
+  --glass:rgba(255,255,255,.055);
+  --glass-b:rgba(255,45,135,.28);
+  --grad:linear-gradient(135deg,#ff2d87 0%,#e0218a 45%,#f7a8c4 100%);
+  --grad-text:linear-gradient(92deg,#ff2d87 0%,#ff6fb0 40%,#f7a8c4 70%,#ffd1e8 100%);
+  --glow:0 0 22px rgba(255,45,135,.55),0 0 60px rgba(255,45,135,.25);
+  --radius:22px;
+  --head:"Unbounded","Montserrat",system-ui,sans-serif;
+  --body:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+html,body{overflow-x:hidden;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.55;min-height:100vh}
+body.locked{overflow:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 18px}
+.grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* =========================================================
+   ФОНДАҒЫ ҚЫЗҒЫЛТ «ЖАРЫҚ ДАҚТАРЫ» (жеңіл: filter жоқ, тек transform)
+   ========================================================= */
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#2d0f22 0%,var(--bg) 60%)}
+.blob{position:absolute;width:80vmax;height:80vmax;border-radius:50%;will-change:transform;opacity:.9}
+.blob.b1{background:radial-gradient(circle,rgba(255,45,135,.30) 0%,transparent 60%);top:-40vmax;left:-30vmax;animation:drift1 26s ease-in-out infinite alternate}
+.blob.b2{background:radial-gradient(circle,rgba(247,168,196,.18) 0%,transparent 60%);top:20vh;right:-45vmax;animation:drift2 32s ease-in-out infinite alternate}
+.blob.b3{background:radial-gradient(circle,rgba(200,21,122,.26) 0%,transparent 60%);bottom:-50vmax;left:-10vmax;animation:drift3 38s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate3d(25vw,30vh,0) scale(1.15)}}
+@keyframes drift2{to{transform:translate3d(-30vw,25vh,0) scale(.9)}}
+@keyframes drift3{to{transform:translate3d(20vw,-35vh,0) scale(1.1)}}
+
+/* Ұшқындар ✦ */
+.spark{position:absolute;color:var(--lav);pointer-events:none;animation:twinkle 3.2s ease-in-out infinite;text-shadow:0 0 10px var(--pink)}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+
+/* =========================================================
+   БАТЫРМАЛАР
+   ========================================================= */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 26px;border-radius:999px;font-weight:700;font-size:15px;letter-spacing:.2px;transition:transform .2s,box-shadow .25s,background .25s;position:relative;isolation:isolate;white-space:nowrap}
+.btn-main{background:var(--grad);color:#fff;box-shadow:0 8px 26px rgba(255,45,135,.4)}
+.btn-main:hover,.btn-main:active{box-shadow:var(--glow),0 8px 30px rgba(255,45,135,.5);transform:translateY(-2px)}
+.btn-main:active{transform:scale(.96)}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--glass-b);color:var(--lav);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn-ghost:hover,.btn-ghost:active{border-color:var(--pink);box-shadow:0 0 18px rgba(255,45,135,.35)}
+.btn-ghost:active{transform:scale(.96)}
+.btn-sm{padding:10px 16px;font-size:13px}
+
+/* =========================================================
+   КІРУ ЭКРАНЫ
+   ========================================================= */
+#intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(90% 60% at 50% 40%,#3a0f28 0%,#1a0b14 70%);transition:opacity .7s ease,visibility .7s}
+#intro.hide{opacity:0;visibility:hidden}
+#intro .ring{position:absolute;width:min(90vw,520px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,45,135,.35),transparent 40%,rgba(247,168,196,.3),transparent 75%);animation:spin 14s linear infinite;mask:radial-gradient(circle,transparent 62%,#000 63%,#000 64%,transparent 66%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 64%,transparent 66%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#intro .logo-big{font-family:var(--head);font-weight:900;font-size:clamp(40px,12vw,84px);letter-spacing:-1px;line-height:1;position:relative}
+#intro .sub{margin:14px 0 38px;color:var(--rose);font-weight:600;letter-spacing:3px;text-transform:uppercase;font-size:12px;position:relative}
+#enterBtn{font-size:18px;padding:19px 40px;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 18px rgba(255,45,135,.45),0 0 40px rgba(255,45,135,.2)}50%{box-shadow:0 0 30px rgba(255,45,135,.8),0 0 80px rgba(255,45,135,.35)}}
+#intro .hint{margin-top:16px;font-size:13px;color:var(--muted);position:relative}
+
+/* =========================================================
+   ШАПКА (sticky)
+   ========================================================= */
+header{position:sticky;top:0;z-index:40;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.scrolled{background:rgba(26,11,20,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:rgba(255,45,135,.15)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--head);font-weight:800;font-size:17px;letter-spacing:.5px}
+.logo b{color:var(--pink)}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero{position:relative;padding:44px 0 56px;min-height:calc(100svh - 64px);display:flex;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-b);font-size:12px;font-weight:600;color:var(--lav);letter-spacing:.5px;margin-bottom:22px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.hero h1{font-family:var(--head);font-weight:900;font-size:clamp(34px,10vw,76px);line-height:1.04;letter-spacing:-1px;margin-bottom:20px}
+.hero p.lead{font-size:clamp(16px,4.3vw,20px);color:var(--muted);max-width:560px;margin-bottom:30px}
+.hero p.lead b{color:var(--text)}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero .actions .btn{flex:1 1 auto;min-width:150px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.chip{font-size:12px;padding:7px 12px;border-radius:999px;background:rgba(255,45,135,.09);border:1px solid rgba(255,45,135,.22);color:var(--rose)}
+
+/* =========================================================
+   ЖҮГІРТПЕ ЖОЛ (marquee)
+   ========================================================= */
+.mq-wrap{overflow:hidden;padding:14px 0}
+.marquee{overflow:hidden;padding:16px 0;background:linear-gradient(90deg,rgba(255,45,135,.18),rgba(247,168,196,.12),rgba(255,45,135,.18));border-block:1px solid rgba(255,45,135,.25);transform:rotate(-1.5deg);margin:0 -10px}
+.marquee.alt{transform:rotate(1.2deg)}
+.marquee .track{display:flex;width:max-content;animation:scroll 28s linear infinite}
+.marquee.alt .track{animation-direction:reverse}
+.marquee span{font-family:var(--head);font-weight:800;font-size:clamp(16px,4.6vw,24px);white-space:nowrap;padding-right:18px;letter-spacing:.5px}
+.marquee span em{font-style:normal;color:var(--pink);padding:0 8px}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* =========================================================
+   БӨЛІМДЕР
+   ========================================================= */
+section{position:relative;padding:72px 0}
+.sec-head{margin-bottom:34px;position:relative}
+.sec-num{font-family:var(--head);font-weight:900;font-size:clamp(64px,20vw,130px);line-height:.85;color:transparent;-webkit-text-stroke:1.5px rgba(255,45,135,.55);display:block;margin-bottom:-6px;letter-spacing:-2px;user-select:none}
+.sec-title{font-family:var(--head);font-weight:800;font-size:clamp(26px,7.4vw,50px);line-height:1.1;letter-spacing:-.5px;position:relative}
+.sec-sub{color:var(--muted);margin-top:12px;max-width:560px}
+
+/* Glass карточка */
+.glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:var(--radius);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+/* Скролл анимациясы: fade + slide up */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* =========================================================
+   МЕН ТУРАЛЫ
+   ========================================================= */
+.about{display:grid;gap:28px;align-items:center}
+.photo-frame{position:relative;border-radius:28px;padding:3px;background:var(--grad);box-shadow:0 20px 60px rgba(255,45,135,.25);max-width:420px;width:100%;margin:0 auto}
+.photo-frame .inner{border-radius:25px;overflow:hidden;aspect-ratio:4/5;background:linear-gradient(160deg,#3b1530,#1f0c19);position:relative}
+.photo-frame img{width:100%;height:100%;object-fit:cover;position:relative;z-index:1}
+.photo-frame .tag{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);z-index:2;background:#1a0b14;border:1px solid var(--glass-b);padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.about-text p{font-size:17px;color:var(--muted);margin-bottom:14px}
+.about-text p strong{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px}
+.stat{padding:18px 8px;text-align:center}
+.stat .n{font-family:var(--head);font-weight:900;font-size:clamp(20px,6vw,34px);line-height:1}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px;font-weight:600}
+
+/* =========================================================
+   ПОРТФОЛИО
+   ========================================================= */
+.cat{margin-bottom:56px}
+.cat-head{display:flex;align-items:flex-end;gap:14px;margin-bottom:16px}
+.cat-num{font-family:var(--head);font-weight:900;font-size:clamp(44px,13vw,72px);line-height:.85;color:transparent;-webkit-text-stroke:1.3px var(--pink);flex-shrink:0}
+.cat-title{font-family:var(--head);font-weight:800;font-size:clamp(16px,4.6vw,24px);line-height:1.15;padding-bottom:4px}
+.cat-desc{color:var(--muted);font-size:14px;margin:-4px 0 14px}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 18px 14px;margin:0 -18px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 auto;width:min(58vw,250px);aspect-ratio:9/16;border-radius:20px;overflow:hidden;position:relative;scroll-snap-align:start;background:linear-gradient(165deg,#4a1838 0%,#2a0e20 55%,#1d0a16 100%);border:1px solid rgba(255,45,135,.22);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card.wide{aspect-ratio:16/9;width:min(82vw,420px)}
+.card.square{aspect-ratio:1/1;width:min(70vw,300px)}
+.card video,.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .5s}
+.card.loaded video,.card.loaded img{opacity:1}
+/* Файл әлі жоқ кезде көрінетін placeholder */
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:8px;color:var(--rose);font-size:12px}
+.ph .ic{font-size:34px;filter:drop-shadow(0 0 10px rgba(255,45,135,.6))}
+.ph code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:rgba(0,0,0,.3);padding:3px 8px;border-radius:6px;color:var(--lav);word-break:break-all}
+.card .badge{position:absolute;top:10px;left:10px;z-index:2;font-family:var(--head);font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(26,11,20,.6);border:1px solid rgba(255,45,135,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card .play{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;padding:11px 10px;border-radius:14px;font-size:13px;font-weight:700;background:rgba(26,11,20,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,box-shadow .2s}
+.card .play:hover,.card .play:active{background:var(--grad);box-shadow:var(--glow);border-color:transparent}
+.order-link{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:700;font-size:14px;color:var(--rose);border-bottom:1px dashed rgba(247,168,196,.5);padding-bottom:2px;transition:color .2s}
+.order-link:hover,.order-link:active{color:var(--pink)}
+
+/* =========================================================
+   ТАПСЫРЫС ҚАДАМДАРЫ
+   ========================================================= */
+.steps{display:grid;gap:0;position:relative}
+.step{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start;position:relative;padding-bottom:30px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:31px;top:64px;bottom:0;width:2px;background:linear-gradient(var(--pink),rgba(247,168,196,.15))}
+.step:last-child::before{display:none}
+.step .ico{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:28px;background:var(--grad);box-shadow:0 0 26px rgba(255,45,135,.45)}
+.step h3{font-family:var(--head);font-size:17px;font-weight:800;margin:6px 0 6px}
+.step h3 small{color:var(--pink);margin-right:6px}
+.step p{color:var(--muted);font-size:14px}
+.steps-cta{margin-top:34px}
+
+/* =========================================================
+   КУРСТАР
+   ========================================================= */
+.courses{display:grid;gap:16px}
+.course{padding:22px;position:relative;display:flex;flex-direction:column;cursor:pointer;transition:transform .25s,box-shadow .3s,border-color .3s;text-align:left;width:100%;overflow:hidden}
+.course::after{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-80px;border-radius:50%;background:radial-gradient(circle,rgba(255,45,135,.28),transparent 65%);pointer-events:none}
+.course:hover,.course:active{border-color:var(--pink);box-shadow:0 0 30px rgba(255,45,135,.3)}
+.course:active{transform:scale(.98)}
+.course .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;min-height:32px}
+.course .cnum{font-family:var(--head);font-weight:800;font-size:13px;color:var(--rose);letter-spacing:1px}
+.course .hit{font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--grad);box-shadow:var(--glow);animation:breathe 2.4s infinite}
+.course .emoji{font-size:44px;line-height:1;margin-bottom:14px}
+.course h3{font-family:var(--head);font-weight:800;font-size:clamp(16px,4.6vw,20px);line-height:1.25;margin-bottom:18px;min-height:2.5em}
+.course .bottom{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.course .price{font-family:var(--head);font-weight:900;font-size:24px}
+.course .arrow{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--grad);box-shadow:0 6px 20px rgba(255,45,135,.45);transition:transform .25s}
+.course:hover .arrow{transform:rotate(-35deg)}
+.course.is-hit{border-color:rgba(255,45,135,.6)}
+
+/* Bottom sheet */
+.sheet-bg{position:fixed;inset:0;z-index:80;background:rgba(10,3,8,.65);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.sheet-bg.open{opacity:1;visibility:visible}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;max-height:88svh;overflow-y:auto;background:linear-gradient(180deg,#2c1022,#1a0b14 60%);border-top:1px solid var(--glass-b);border-radius:28px 28px 0 0;padding:12px 22px calc(26px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto;box-shadow:0 -20px 60px rgba(255,45,135,.2)}
+.sheet.open{transform:none}
+.sheet .handle{width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.25);margin:0 auto 16px}
+.sheet .close{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);font-size:18px}
+.sheet .s-emoji{font-size:46px}
+.sheet h3{font-family:var(--head);font-weight:800;font-size:22px;line-height:1.2;margin:10px 40px 10px 0}
+.sheet .s-desc{color:var(--muted);margin-bottom:20px}
+.sheet h4{font-family:var(--head);font-size:13px;letter-spacing:2px;color:var(--rose);margin-bottom:12px}
+.sheet ul{list-style:none;display:grid;gap:10px;margin-bottom:24px}
+.sheet li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,45,135,.14);font-size:15px}
+.sheet li::before{content:"✓";flex-shrink:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--grad)}
+.sheet .s-price{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding:16px;border-radius:16px;background:rgba(255,45,135,.1);border:1px solid rgba(255,45,135,.3)}
+.sheet .s-price b{font-family:var(--head);font-size:26px}
+.sheet .btn{width:100%}
+
+/* =========================================================
+   НӘТИЖЕЛЕР / ПІКІРЛЕР
+   ========================================================= */
+.big-stat{text-align:center;padding:34px 18px;margin-bottom:28px}
+.big-stat .n{font-family:var(--head);font-weight:900;font-size:clamp(46px,15vw,100px);line-height:1}
+.big-stat .l{color:var(--muted);font-weight:600;margin-top:10px}
+.card.shot{cursor:zoom-in}
+
+/* =========================================================
+   FAQ
+   ========================================================= */
+.faq{display:grid;gap:12px}
+.qa{overflow:hidden}
+.qa button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 20px;text-align:left;font-weight:700;font-size:16px}
+.qa .pm{flex-shrink:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,45,135,.15);border:1px solid var(--glass-b);transition:transform .3s,background .3s;font-size:18px}
+.qa.open .pm{transform:rotate(45deg);background:var(--grad)}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.qa.open .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{padding:0 20px 18px;color:var(--muted)}
+
+/* =========================================================
+   КУРСҚА ЖАЗЫЛУ / БАЙЛАНЫС
+   ========================================================= */
+.pay-steps{display:grid;gap:10px;margin-bottom:22px}
+.pay-step{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.pay-step .c{flex-shrink:0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--head);font-weight:800;background:var(--grad);box-shadow:0 0 16px rgba(255,45,135,.45)}
+.pay-step span{font-weight:600}
+.contacts{display:grid;gap:14px}
+.contact{padding:20px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.contact .row{display:flex;align-items:center;gap:14px}
+.contact .ci{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex-shrink:0}
+.contact .ci svg{width:28px;height:28px}
+.contact .lbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.contact .val{font-family:var(--head);font-weight:800;font-size:18px;word-break:break-word}
+.ci.kaspi{background:#f14635;font-family:var(--head);font-weight:900;font-size:20px;color:#fff}
+.ci.wa{background:#25d366}
+.ci.ig{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+.btn-copy.ok{background:linear-gradient(135deg,#1fbf75,#7ee2a8);box-shadow:0 0 22px rgba(31,191,117,.5)}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+footer{padding:40px 0 calc(100px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,45,135,.15);text-align:center}
+footer .logo{font-size:24px;display:block;margin-bottom:18px}
+.socials{display:flex;justify-content:center;gap:12px;margin-bottom:18px}
+.socials a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--glass-b);transition:box-shadow .2s,border-color .2s}
+.socials a:hover,.socials a:active{border-color:var(--pink);box-shadow:var(--glow)}
+.socials svg{width:22px;height:22px}
+footer small{color:var(--muted);font-size:13px}
+
+/* =========================================================
+   ҚАЛҚЫМАЛЫ БАТЫРМАЛАР (WhatsApp сол жақта, музыка оң жақта)
+   ========================================================= */
+.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
+.fab-wa{left:18px;background:#25d366;box-shadow:0 6px 20px rgba(37,211,102,.45)}
+.fab-wa::before,.fab-wa::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25d366;animation:pulse 2.2s ease-out infinite}
+.fab-wa::after{animation-delay:1.1s}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+.fab-wa svg{width:30px;height:30px}
+.fab-music{right:18px;background:rgba(26,11,20,.7);border:1px solid var(--glass-b);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.fab-music.on{background:var(--grad);box-shadow:var(--glow);border-color:transparent}
+.eq{display:flex;align-items:flex-end;gap:3px;height:20px}
+.eq i{width:4px;height:6px;border-radius:2px;background:#fff}
+.fab-music.on .eq i{animation:eq .9s ease-in-out infinite}
+.fab-music.on .eq i:nth-child(2){animation-delay:.2s}
+.fab-music.on .eq i:nth-child(3){animation-delay:.4s}
+.fab-music.on .eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:5px}50%{height:20px}}
+.fab-music .note{font-size:24px;line-height:1}
+.fab-music .eq{display:none}
+.fab-music.on .eq{display:flex}
+.fab-music.on .note{display:none}
+
+/* =========================================================
+   МОДАЛЬ (толық экран видео / фото)
+   ========================================================= */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(8,2,6,.94);display:flex;align-items:center;justify-content:center;padding:60px 12px 20px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.open{opacity:1;visibility:visible}
+.modal .m-body{max-width:min(100%,520px);max-height:100%;width:100%;display:flex;justify-content:center}
+.modal.wide .m-body{max-width:min(100%,1000px)}
+.modal video,.modal img{max-height:calc(100svh - 90px);max-width:100%;border-radius:18px;box-shadow:0 0 60px rgba(255,45,135,.3);background:#000}
+.modal .m-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:22px}
+.modal .m-msg{color:var(--rose);text-align:center;padding:30px;font-weight:600}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:95;background:var(--grad);padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:var(--glow);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* =========================================================
+   КОМПЬЮТЕР ЭКРАНЫ (планшет/десктоп)
+   ========================================================= */
+@media (min-width:760px){
+  .wrap{padding:0 32px}
+  section{padding:100px 0}
+  .about{grid-template-columns:1fr 1.1fr;gap:56px}
+  .courses{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(3,1fr);gap:24px}
+  .step{grid-template-columns:1fr;padding:0;text-align:left}
+  .step::before{left:80px;right:-24px;top:31px;bottom:auto;width:auto;height:2px;background:linear-gradient(90deg,var(--pink),rgba(247,168,196,.15))}
+  .pay-steps{grid-template-columns:repeat(3,1fr)}
+  .contacts{grid-template-columns:repeat(3,1fr)}
+  .rail{margin:0;padding:4px 2px 16px}
+  .card{width:240px}
+  .card.wide{width:420px}
+  .faq{max-width:820px}
+  .hero .actions .btn{flex:0 0 auto}
+}
+
+/* Анимацияны азайтуды қалайтын құрылғыларға */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
 </style>
 </head>
-<body>
+<body class="locked">
 
-<div id="home">
-  <div class="top">
-    <div class="avatar" id="av">С</div>
-    <div>
-      <div class="hello">Сәлеметсіз бе 👋</div>
-      <div class="name" id="uname">Оқушы</div>
-      <div class="badge">⭐ Оқушы · өмірлік доступ</div>
-    </div>
-  </div>
+<!-- Фондағы қызғылт жарық дақтары -->
+<div class="aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
-  <div class="hero">
-    <small>Symbat Kostanay курсы</small>
-    <h1>Жасанды интеллект 0.2</h1>
-    <p>Нөлден бастап AI видео, сайт, ән және тапсырыстар</p>
-    <div class="bar"><i id="barFill"></i></div>
-    <div class="prog"><span id="progText">0 / 34 сабақ</span><span id="progPct">0%</span></div>
-  </div>
+<!-- Фондық музыка: /media/music.mp3 файлын өз музыкаңызбен ауыстырыңыз -->
+<audio id="bgm" loop preload="none"></audio>
 
-  <h2>Бөлімдер</h2>
-  <div class="grid" id="grid"></div>
-
-  <a class="help" id="helpBtn" href="#">
-    <div class="ic">💬</div>
-    <div><b>Сұрақ қою / кері байланыс</b><span>Сымбатқа тікелей жазу</span></div>
-  </a>
+<!-- ============ КІРУ ЭКРАНЫ ============ -->
+<div id="intro">
+  <div class="ring" aria-hidden="true"></div>
+  <span class="spark" style="top:22%;left:18%;font-size:18px">✦</span>
+  <span class="spark" style="top:30%;right:16%;font-size:26px;animation-delay:1s">✦</span>
+  <span class="spark" style="bottom:26%;left:24%;font-size:14px;animation-delay:2s">✦</span>
+  <span class="spark" style="bottom:20%;right:22%;font-size:20px;animation-delay:.5s">✦</span>
+  <div class="logo-big grad" data-brand>SYMBAT.AI</div>
+  <div class="sub" data-role>Жасанды интеллект маманы</div>
+  <button id="enterBtn" class="btn btn-main">Сайтқа кіру ✨</button>
+  <div class="hint">музыкамен 🎵</div>
 </div>
 
-<div id="page">
-  <button class="back" id="backBtn">‹ Артқа</button>
-  <div class="phead" id="phead"></div>
-  <div id="list"></div>
+<!-- ============ ШАПКА ============ -->
+<header id="top">
+  <div class="wrap">
+    <a href="#hero" class="logo" id="logoText">SYMBAT<b>.</b>AI</a>
+    <a class="btn btn-main btn-sm" data-wa="header" target="_blank" rel="noopener">Курсқа жазылу</a>
+  </div>
+</header>
+
+<main>
+<!-- ============ 1. HERO ============ -->
+<section class="hero" id="hero">
+  <span class="spark" style="top:12%;right:10%;font-size:24px">✦</span>
+  <span class="spark" style="top:48%;right:24%;font-size:14px;animation-delay:1.3s">✦</span>
+  <span class="spark" style="bottom:14%;left:8%;font-size:18px;animation-delay:.7s">✦</span>
+  <div class="wrap">
+    <div class="kicker reveal"><i></i> <span data-role>Жасанды интеллект маманы</span></div>
+    <h1 class="reveal">AI <span class="grad">видеолар</span><br>және AI <span class="grad">курстар</span></h1>
+    <p class="lead reveal">Жасанды интеллект арқылы <b>видео жасаймын</b> және сізге де <b>нөлден үйретемін</b>.</p>
+    <div class="actions reveal">
+      <a href="#courses" class="btn btn-main">Курстарды көру →</a>
+      <a href="#works" class="btn btn-ghost">Жұмыстарым</a>
+    </div>
+    <div class="chips reveal">
+      <span class="chip">✦ AI видео</span><span class="chip">✦ Нейрофотосессия</span><span class="chip">✦ Love Story</span><span class="chip">✦ Жарнама</span>
+    </div>
+  </div>
+</section>
+
+<div class="mq-wrap"><div class="marquee" aria-hidden="true"><div class="track" data-marquee></div></div></div>
+
+<!-- ============ 2. МЕН ТУРАЛЫ ============ -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">Мен <span class="grad">ТУРАЛЫ</span></h2>
+    </div>
+    <div class="about">
+      <div class="photo-frame reveal">
+        <div class="inner">
+          <div class="ph"><div class="ic">📸</div>Осы жерге өз фотоңызды қойыңыз<code>media/symbat.jpg</code></div>
+          <!-- МЫНА ЖЕРГЕ ӨЗ ФОТОҢЫЗДЫ ҚОЙЫҢЫЗ: media/symbat.jpg (тік фото, 4:5 жақсы көрінеді) -->
+          <img id="aboutPhoto" alt="Сымбат" loading="lazy" onerror="this.remove()">
+        </div>
+        <div class="tag">✦ <span data-name>Сымбат</span> · AI маман</div>
+      </div>
+      <div class="about-text reveal">
+        <!-- МӘТІНДІ ӨЗІҢІЗГЕ ҚАРАЙ ӨЗГЕРТІҢІЗ -->
+        <p>Сәлем! Мен <strong>Сымбатпын</strong>, жасанды интеллект маманымын.</p>
+        <p>AI видеолар жасаймын, тапсырыс аламын және курстар арқылы үйретемін. Жарнамадан бастап Love Story мен естелік видеоларға дейін: идеяңызды <strong>«вау»</strong> әсері бар видеоға айналдырамын.</p>
+        <p>Ал өзіңіз үйренгіңіз келсе, жасанды интеллектті <strong>нөлден, қарапайым тілмен</strong> түсіндіремін.</p>
+        <div class="stats">
+          <div class="stat glass"><div class="n grad" data-count="students">0</div><div class="l">оқушы</div></div>
+          <div class="stat glass"><div class="n grad" data-count="orders">0</div><div class="l">тапсырыс</div></div>
+          <div class="stat glass"><div class="n grad" data-count="videos">0</div><div class="l">видео</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. ПОРТФОЛИО ============ -->
+<section id="works">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Менің <span class="grad">ЖҰМЫСТАРЫМ</span></h2>
+      <p class="sec-sub">Видеоларды солға сырғытып көріңіз. Дыбыспен көру үшін «🔊» батырмасын басыңыз.</p>
+    </div>
+    <!-- Санаттар төмендегі JS ішіндегі CATEGORIES массивінен автоматты түрде салынады -->
+    <div id="portfolio"></div>
+  </div>
+</section>
+
+<div class="mq-wrap"><div class="marquee alt" aria-hidden="true"><div class="track" data-marquee></div></div></div>
+
+<!-- ============ 4. ТАПСЫРЫС ҚАЛАЙ ЖАСАЛАДЫ ============ -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">Тапсырыс <span class="grad">ҚАЛАЙ</span> жасалады</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="ico">💬</div><div><h3><small>1</small>WhatsApp-қа жазасыз</h3><p>Қандай видео керек екенін қысқаша айтасыз.</p></div></div>
+      <div class="step reveal"><div class="ico">📸</div><div><h3><small>2</small>Идея мен фотоларды жібересіз</h3><p>Фото, мәтін, музыка: қалағаныңызды жібересіз, қалғанын өзім ойлаймын.</p></div></div>
+      <div class="step reveal"><div class="ico">🎬</div><div><h3><small>3</small>Дайын видеоны аласыз</h3><p>Жасанды интеллект көмегімен жасалған «вау» видео дайын!</p></div></div>
+    </div>
+    <div class="steps-cta reveal"><a class="btn btn-main" data-wa="order" target="_blank" rel="noopener">Тапсырыс беру 💬</a></div>
+  </div>
+</section>
+
+<!-- ============ 5. КУРСТАР ============ -->
+<section id="courses">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">Менің <span class="grad">КУРСТАРЫМ</span></h2>
+      <p class="sec-sub">Карточканы басып, курс бағдарламасын көріңіз.</p>
+    </div>
+    <!-- Курстар JS ішіндегі COURSES массивінен салынады -->
+    <div class="courses" id="courseList"></div>
+  </div>
+</section>
+
+<div class="mq-wrap"><div class="marquee" aria-hidden="true"><div class="track" data-marquee></div></div></div>
+
+<!-- ============ 6. НӘТИЖЕЛЕР / ПІКІРЛЕР ============ -->
+<section id="results">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">05</span>
+      <h2 class="sec-title">Оқушыларымның <span class="grad">НӘТИЖЕСІ</span></h2>
+    </div>
+    <div class="big-stat glass reveal">
+      <div class="n grad" data-count="views">0</div>
+      <div class="l">қаралым жинады оқушыларымның видеолары ✦</div>
+    </div>
+    <!-- Скриншоттар JS ішіндегі REVIEWS массивінен салынады -->
+    <div class="rail reveal" id="reviews"></div>
+  </div>
+</section>
+
+<!-- ============ 7. FAQ ============ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">06</span>
+      <h2 class="sec-title">Жиі қойылатын <span class="grad">СҰРАҚТАР</span></h2>
+    </div>
+    <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ============ 8. КУРСҚА ЖАЗЫЛУ / БАЙЛАНЫС ============ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">07</span>
+      <h2 class="sec-title">Курсқа <span class="grad">ЖАЗЫЛУ</span></h2>
+    </div>
+    <div class="pay-steps">
+      <div class="pay-step glass reveal"><div class="c">1</div><span>Курсты таңдаңыз</span></div>
+      <div class="pay-step glass reveal"><div class="c">2</div><span>Kaspi арқылы төлеңіз</span></div>
+      <div class="pay-step glass reveal"><div class="c">3</div><span>Чекті WhatsApp-қа жіберіңіз</span></div>
+    </div>
+    <div class="contacts">
+      <div class="contact glass reveal">
+        <div class="row"><div class="ci kaspi">K</div><div><div class="lbl">Kaspi аударым</div><div class="val" id="kaspiVal">8 747 893 02 44</div><div style="color:var(--muted);font-size:14px" id="kaspiName">(Сымбат)</div></div></div>
+        <button class="btn btn-main btn-copy" id="copyBtn">Көшіру 📋</button>
+      </div>
+      <a class="contact glass reveal" data-wa="check" target="_blank" rel="noopener">
+        <div class="row"><div class="ci wa" data-icon="wa"></div><div><div class="lbl">WhatsApp</div><div class="val">Чекті жіберу</div></div></div>
+        <span class="btn btn-main">WhatsApp ашу →</span>
+      </a>
+      <a class="contact glass reveal" data-ig target="_blank" rel="noopener">
+        <div class="row"><div class="ci ig" data-icon="ig"></div><div><div class="lbl">Instagram</div><div class="val" data-ig-handle>@symbat_pixel</div></div></div>
+        <span class="btn btn-ghost">Парақшаға өту →</span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ 9. FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <span class="logo">SYMBAT<b>.</b>AI</span>
+    <div class="socials">
+      <a data-ig target="_blank" rel="noopener" aria-label="Instagram" data-icon="ig"></a>
+      <a data-wa="footer" target="_blank" rel="noopener" aria-label="WhatsApp" data-icon="wa"></a>
+    </div>
+    <div style="margin-bottom:8px;color:var(--rose);font-weight:600" data-ig-handle>@symbat_pixel</div>
+    <small id="copyright">© 2026 Сымбат. Барлық құқық қорғалған</small>
+  </div>
+</footer>
+
+<!-- Қалқымалы WhatsApp батырмасы (сол жақ төменгі бұрыш) -->
+<a class="fab fab-wa" data-wa="float" target="_blank" rel="noopener" aria-label="WhatsApp-қа жазу" data-icon="wa"></a>
+<!-- Музыка батырмасы (оң жақ төменгі бұрыш) -->
+<button class="fab fab-music" id="musicBtn" aria-label="Музыканы қосу/өшіру"><span class="note">🎵</span><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+
+<!-- Курс терезесі (bottom sheet) -->
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="handle"></div>
+  <button class="close" id="sheetClose" aria-label="Жабу">✕</button>
+  <div id="sheetBody"></div>
+</div>
+
+<!-- Толық экран видео/фото -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <button class="m-close" id="modalClose" aria-label="Жабу">✕</button>
+  <div class="m-body" id="modalBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* =========================================================
-   ✏️ ОСЫ ЖЕРДІ ӨЗГЕРТЕСІЗ
-   link: "" ішіне каналдағы сабақтың сілтемесін қойыңыз
-   (мысалы: "https://t.me/c/1234567890/15")
-   ========================================================= */
-const HELP_LINK = "https://wa.me/77478930244";
+/* =================================================================
+   ★★★ CONFIG: ӨЗ ДЕРЕКТЕРІҢІЗДІ ОСЫ ЖЕРДЕ ӨЗГЕРТІҢІЗ ★★★
+   ================================================================= */
+const CONFIG = {
+  name:        "Сымбат",
+  brand:       "SYMBAT.AI",
+  role:        "Жасанды интеллект маманы",
+  instagram:   "symbat_pixel",                          // @-сіз
+  instagramUrl:"https://instagram.com/symbat_pixel",
+  whatsapp:    "77478930244",                           // тек сандар, + белгісіз
+  kaspi:       "8 747 893 02 44",
+  kaspiName:   "Сымбат",
 
-const MODULES = [
-  { id:1, emoji:"🧠", title:"Фундамент", sub:"AI-мен танысу", grad:"linear-gradient(135deg,#3b1424,#1c0f18)",
-    lessons:[
-      {n:1,  t:"ChatGPT-мен танысу", link:"https://t.me/c/4448667576/4"},
-      {n:2,  t:"Gemini-мен танысу", link:"https://t.me/c/4448667576/5"},
-      {n:10, t:"Gemini-ді жүктеу және тіркелу", link:"https://t.me/c/4448667576/19"},
-      {n:14, t:"AI арқылы өз түріңізбен сурет жасау", link:"https://t.me/c/4448667576/24"},
-      {n:24, t:"Нейромодель жасау", link:"https://t.me/c/4448667576/44"},
-    ]},
-  { id:2, emoji:"🎬", title:"AI видео жасау", sub:"Flow, Kling, стильдер", grad:"linear-gradient(135deg,#3a2210,#1b120c)",
-    lessons:[
-      {n:6,  t:"Flow арқылы видео жасау", link:"https://t.me/c/4448667576/11"},
-      {n:16, t:"Жаңартылған Flow-мен видео жасау", link:"https://t.me/c/4448667576/27"},
-      {n:7,  t:"Референс арқылы AI видео жасау", link:"https://t.me/c/4448667576/12"},
-      {n:9,  t:"Референс видео: Telegram бот, Kling Motion", link:"https://t.me/c/4448667576/14"},
-      {n:20, t:"Kling Omni: өзіңізді сүйікті фильмге енгізу", link:"https://t.me/c/4448667576/31"},
-      {n:17, t:"Pixar стиліндегі заттарды сөйлету", link:"https://t.me/c/4448667576/28"},
-      {n:33, t:"Мультфильм стильдері", link:"https://t.me/c/4448667576/76"},
-      {n:30, t:"AI сериал жасау", link:"https://t.me/c/4448667576/59"},
-    ]},
-  { id:3, emoji:"🔥", title:"Тренд және тапсырыс видеолары", sub:"Ақша табатын видеолар", grad:"linear-gradient(135deg,#3d0f2e,#1a0d18)",
-    lessons:[
-      {n:3,  t:"Love Story жасау", link:"https://t.me/c/4448667576/6"},
-      {n:15, t:"Тренд видео", link:"https://t.me/c/4448667576/25"},
-      {n:23, t:"«Человек-паук» тренді", link:"https://t.me/c/4448667576/40"},
-      {n:29, t:"Гендер-пати видеосын жасау", link:"https://t.me/c/4448667576/55"},
-      {n:31, t:"UGC видео жасау", link:"https://t.me/c/4448667576/63"},
-      {n:34, t:"Жарнамалық видео жасау", link:""},
-      {n:32, t:"AI арқылы тауарға карточка жасау", link:"https://t.me/c/4448667576/64"},
-    ]},
-  { id:4, emoji:"🎧", title:"Монтаж, дыбыс, ән", sub:"CapCut, Suno", grad:"linear-gradient(135deg,#102a3a,#0c151b)",
-    lessons:[
-      {n:4,  t:"CapCut-та монтаж жасау", link:"https://t.me/c/4448667576/8"},
-      {n:5,  t:"Қазақша дыбыстау", link:"https://t.me/c/4448667576/9"},
-      {n:8,  t:"CapCut арқылы субтитр қою", link:"https://t.me/c/4448667576/13"},
-      {n:21, t:"CapCut шаблондарымен жылдам монтаж", link:"https://t.me/c/4448667576/32"},
-      {n:18, t:"Suno AI арқылы ән жазу", link:"https://t.me/c/4448667576/29"},
-      {n:19, t:"Әнге арналған сурет жасау", link:"https://t.me/c/4448667576/30"},
-    ]},
-  { id:5, emoji:"💌", title:"Сайт және шақыру", sub:"Тапсырысқа дайын", grad:"linear-gradient(135deg,#2a1640,#140e1e)",
-    lessons:[
-      {n:11, t:"Gemini арқылы сайт-шақыру жасау", link:"https://t.me/c/4448667576/21"},
-      {n:12, t:"Gamma AI арқылы сайт жасау", link:"https://t.me/c/4448667576/22"},
-      {n:13, t:"CapCut шаблоны арқылы шақыру жасау", link:"https://t.me/c/4448667576/23"},
-      {n:22, t:"Vercel AI арқылы сайт-шақыру жасау", link:"https://t.me/c/4448667576/36"},
-    ]},
-  { id:6, emoji:"🍎", title:"Мұғалімдерге", sub:"Сабаққа арналған AI", grad:"linear-gradient(135deg,#12331f,#0c1710)",
-    lessons:[
-      {n:25, t:"Canva-мен презентация жасау", link:"https://t.me/c/4448667576/50"},
-      {n:26, t:"Сабаққа арналған ойындар жасау", link:"https://t.me/c/4448667576/51"},
-      {n:27, t:"Презентация-сайт жасау", link:"https://t.me/c/4448667576/52"},
-      {n:28, t:"Сабаққа арналған көрнекілік жасау", link:"https://t.me/c/4448667576/53"},
-    ]},
+  // Санағыштағы сандар (0-ден осы санға дейін өседі, соңына «+» қосылады)
+  stats: {
+    students: 500,      // оқушы
+    orders:   300,      // тапсырыс
+    videos:   1000,     // видео
+    views:    1000000   // қаралым (Нәтижелер бөлімі)
+  },
+
+  hitCourse: 1,                     // «ХИТ 🔥» белгісі қай курста тұрады (1, 2 немесе 3; 0 = ешқайсысында)
+  music:     "media/music.mp3",     // фондық музыка
+  musicVolume: 0.45,                // дыбыс деңгейі 0..1
+  aboutPhoto:"media/symbat.jpg",    // «Мен туралы» фотосы
+  year: 2026,
+
+  // WhatsApp-қа баратын дайын мәтіндер
+  waTexts: {
+    header: "Сәлеметсіз бе, Сымбат! Курсқа жазылғым келеді",
+    order:  "Сәлеметсіз бе, Сымбат! Видео тапсырыс бергім келеді",
+    check:  "Сәлеметсіз бе, Сымбат! Курс үшін Kaspi арқылы төлем жасадым, чекті жіберіп отырмын",
+    float:  "Сәлеметсіз бе, Сымбат! Сұрағым бар еді",
+    footer: "Сәлеметсіз бе, Сымбат!"
+  },
+
+  marquee: ["AI ВИДЕО","НЕЙРОФОТОСЕССИЯ","LOVE STORY","ЖАРНАМА","AI КУРС"]
+};
+
+/* =================================================================
+   ★ ПОРТФОЛИО САНАТТАРЫ ★
+   Жаңа видео қосу: items ішіне файл атын қосыңыз, файлды /media папкасына салыңыз.
+   Жаңа санат қосу: массивке тағы бір { ... } жол қосыңыз.
+     type:  "video" немесе "photo"
+     ratio: "9/16" (тік, әдепкі), "16/9" (көлденең), "1/1" (шаршы)
+     wa:    WhatsApp мәтіні үшін: «Маған [wa] керек еді»
+   ================================================================= */
+const CATEGORIES = [
+  { title:"ЖАРНАМАЛЫҚ ВИДЕОЛАР", wa:"жарнамалық видео", type:"video",
+    items:["reklama-1.mp4","reklama-2.mp4","reklama-3.mp4"] },
+  { title:"LOVE STORY", wa:"Love Story видео", type:"video",
+    items:["lovestory-1.mp4","lovestory-2.mp4","lovestory-3.mp4"] },
+  { title:"GENDER PARTY", wa:"Gender Party видео", type:"video",
+    items:["genderparty-1.mp4","genderparty-2.mp4","genderparty-3.mp4"] },
+  { title:"НЕЙРОФОТОСЕССИЯ", wa:"нейрофотосессия", type:"photo",
+    items:["neurophoto-1.jpg","neurophoto-2.jpg","neurophoto-3.jpg","neurophoto-4.jpg"] },
+  { title:"ЖЕКЕ ТАПСЫРЫСТАР", wa:"жеке тапсырыс бойынша видео", type:"video",
+    items:["jeke-1.mp4","jeke-2.mp4","jeke-3.mp4"] },
+  { title:"МҰҒАЛІМДЕРГЕ АРНАЛҒАН ВИДЕОЛАР", wa:"мұғалімдерге арналған видео", type:"video",
+    desc:"Ашық сабаққа, тақырыптық видеолар",
+    items:["mugalim-1.mp4","mugalim-2.mp4","mugalim-3.mp4"] },
+  { title:"ЖАҢА ЖЫЛДЫҚ ҚҰТТЫҚТАУ ВИДЕОЛАРЫ", wa:"жаңа жылдық құттықтау видео", type:"video",
+    items:["zhanazhyl-1.mp4","zhanazhyl-2.mp4","zhanazhyl-3.mp4"] },
+  { title:"МЕРЕЙТОЙЛАРҒА", wa:"мерейтойға арналған видео", type:"video",
+    desc:"70 жас, 60 жас, т.б.",
+    items:["mereytoy-1.mp4","mereytoy-2.mp4","mereytoy-3.mp4"] },
+  { title:"ЕСТЕЛІК ВИДЕОЛАР", wa:"естелік видео", type:"video",
+    items:["estelik-1.mp4","estelik-2.mp4","estelik-3.mp4"] },
+  { title:"LED ЭКРАНҒА АРНАЛҒАН ВИДЕОЛАР", wa:"LED экранға арналған видео", type:"video", ratio:"16/9",
+    items:["led-1.mp4","led-2.mp4","led-3.mp4"] },
 ];
-/* ========================================================= */
 
-const tg = window.Telegram && window.Telegram.WebApp;
-const TOTAL = MODULES.reduce((s,m)=>s+m.lessons.length,0);
-let done = new Set();
+/* =================================================================
+   ★ КУРСТАР ★  (program: бағдарлама пункттері, кейін өзіңіз жазасыз)
+   ================================================================= */
+const COURSES = [
+  { emoji:"🚀", title:"ЖАСАНДЫ ИНТЕЛЛЕКТТІ НӨЛДЕН ҮЙРЕНУ КУРСЫ", price:9990,
+    desc:"Ешқандай тәжірибесіз, телефонмен-ақ AI көмегімен сурет пен видео жасауды үйренесіз.",
+    program:["Жасанды интеллект деген не және қалай жұмыс істейді","AI арқылы сурет жасау: промпт жазу құпиялары","Нейрофотосессия жасау","Фотоны «жандандыру»: AI видео жасау","Дауыс, музыка және монтаж","Алғашқы тапсырыстарды қалай табуға болады"] },
+  { emoji:"👩‍🏫", title:"МҰҒАЛІМДЕРГЕ АРНАЛҒАН ЖАСАНДЫ ИНТЕЛЛЕКТ КУРСЫ", price:10000,
+    desc:"Сабаққа, ашық сабаққа және іс-шараларға арналған AI құралдары: уақытты үнемдеп, оқушыларды таң қалдырыңыз.",
+    program:["Мұғалімге пайдалы AI құралдары","AI арқылы сабақ жоспары мен тапсырмалар дайындау","Ашық сабаққа арналған тақырыптық видео жасау","Тарихи тұлғаларды «сөйлету»","Презентация мен көрнекіліктер жасау","Дайын шаблондар мен промпттар жинағы"] },
+  { emoji:"🎓", title:"ОФФЛАЙН ОҚЫТУ", price:30000,
+    desc:"Жеке немесе шағын топпен бетпе-бет оқу: әр қадамды бірге орындаймыз.",
+    program:["Жеке кездесу және мақсат қою","AI сурет пен видео: толық практика","Нейрофотосессия мен Love Story жасау","Жарнамалық видео жасау","Портфолио құрастыру","Оқудан кейін қолдау және кеңес"] },
+];
 
-if (tg) {
-  tg.ready(); tg.expand();
-  try { tg.setHeaderColor("#0b0b0f"); tg.setBackgroundColor("#0b0b0f"); } catch(e){}
-  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  if (u) {
-    document.getElementById("uname").textContent = u.first_name || "Оқушы";
-    const av = document.getElementById("av");
-    if (u.photo_url) av.innerHTML = '<img src="'+u.photo_url+'" alt="">';
-    else av.textContent = (u.first_name||"О")[0];
+/* =================================================================
+   ★ ОҚУШЫЛАР НӘТИЖЕСІ / ПІКІРЛЕР (скриншоттар) ★
+   Файлдарды /media папкасына салыңыз
+   ================================================================= */
+const REVIEWS = ["review-1.jpg","review-2.jpg","review-3.jpg","review-4.jpg","review-5.jpg","review-6.jpg"];
+
+/* =================================================================
+   ★ FAQ: сұрақ-жауаптар ★
+   ================================================================= */
+const FAQ = [
+  ["Компьютер керек пе?","Жоқ, міндетті емес. Барлық сабақтарды телефонмен де орындауға болады. Компьютер болса, тек ыңғайлырақ."],
+  ["Телефонмен үйренуге бола ма?","Иә! Курс телефонмен жұмыс істеуге бейімделген, барлық қадамдар көрсетіледі."],
+  ["Курс қанша уақытқа ашық?","Курсқа қолжетімділік ұзақ мерзімге беріледі: өзіңізге ыңғайлы уақытта қайта-қайта қарай аласыз."],
+  ["Тапсырыс неше күнде дайын болады?","Әдетте 1–3 күн ішінде. Күрделі видеолар үшін мерзімді жеке келісеміз."],
+  ["Мүлдем ештеңе білмеймін, үйрене аламын ба?","Әрине! Курс нөлден басталады, бәрін қарапайым тілмен түсіндіремін."],
+  ["Төлем қалай жасалады?","Kaspi арқылы аударасыз да, чекті WhatsApp-қа жібересіз. Сосын курсқа қосамын."],
+];
+
+/* =================================================================
+   Төменде сайттың жұмыс коды. Әдетте мұны өзгертудің қажеті жоқ.
+   ================================================================= */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const waLink = text => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const MEDIA = "media/";
+
+const ICONS = {
+  wa:`<svg viewBox="0 0 24 24" fill="#fff"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.700 15.600 2.200 13.800 2.200 12 2.200 6.600 6.600 2.200 12 2.200c2.600 0 5.100 1 6.900 2.900 1.800 1.800 2.900 4.300 2.900 6.900 0 5.400-4.400 9.800-9.800 9.800zm8.400-18.200C18.200 1.300 15.200 0 12 0 5.400 0 0 5.400 0 12c0 2.100.6 4.200 1.600 6L0 24l6.200-1.600c1.800 1 3.800 1.500 5.800 1.500 6.600 0 12-5.400 12-12 0-3.200-1.200-6.200-3.500-8.500z"/></svg>`,
+  ig:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2.500" y="2.500" width="19" height="19" rx="5.500"/><circle cx="12" cy="12" r="4.300"/><circle cx="17.600" cy="6.400" r="1" fill="#fff" stroke="none"/></svg>`
+};
+
+/* ---------- Жалпы деректерді CONFIG-тен қою ---------- */
+function applyConfig(){
+  const [b1, b2] = CONFIG.brand.split(".");
+  $$("[data-brand]").forEach(e => e.textContent = CONFIG.brand);
+  $$(".logo").forEach(e => e.innerHTML = b2 !== undefined ? `${esc(b1)}<b>.</b>${esc(b2)}` : esc(CONFIG.brand));
+  $$("[data-role]").forEach(e => e.textContent = CONFIG.role);
+  $$("[data-name]").forEach(e => e.textContent = CONFIG.name);
+  $$("[data-ig-handle]").forEach(e => e.textContent = "@" + CONFIG.instagram);
+  $$("[data-ig]").forEach(e => e.href = CONFIG.instagramUrl);
+  $$("[data-wa]").forEach(e => e.href = waLink(CONFIG.waTexts[e.dataset.wa] || CONFIG.waTexts.float));
+  $$("[data-icon]").forEach(e => e.innerHTML = ICONS[e.dataset.icon]);
+  $("#kaspiVal").textContent = CONFIG.kaspi;
+  $("#kaspiName").textContent = `(${CONFIG.kaspiName})`;
+  $("#copyright").textContent = `© ${CONFIG.year} ${CONFIG.name}. Барлық құқық қорғалған`;
+  $("#aboutPhoto").src = CONFIG.aboutPhoto;
+  $("#aboutPhoto").onload = e => e.target.parentElement.querySelector(".ph")?.remove();
+
+  const line = CONFIG.marquee.map(w => `${esc(w)}<em>✦</em>`).join("");
+  $$("[data-marquee]").forEach(t => t.innerHTML = `<span>${line}</span><span>${line}</span>`);
+}
+
+/* ---------- Портфолио ---------- */
+function ratioClass(r){ return r === "16/9" ? " wide" : r === "1/1" ? " square" : ""; }
+
+function renderPortfolio(){
+  $("#portfolio").innerHTML = CATEGORIES.map((c, ci) => {
+    const num = String(ci + 1).padStart(2, "0");
+    const cards = c.items.map((file, i) => {
+      const src = MEDIA + file;
+      const isVid = c.type !== "photo";
+      return `<div class="card${ratioClass(c.ratio)}" data-src="${esc(src)}" data-type="${isVid ? "video" : "photo"}" data-ratio="${esc(c.ratio||"9/16")}">
+        <div class="ph"><div class="ic">${isVid ? "🎬" : "🖼️"}</div>Осы жерге ${isVid ? "видеоңызды" : "фотоңызды"} қойыңыз<code>${esc(src)}</code></div>
+        ${isVid
+          ? `<video muted loop playsinline preload="none" disablepictureinpicture></video>`
+          : `<img alt="${esc(c.title)} ${i+1}" loading="lazy" decoding="async">`}
+        <span class="badge">#${i + 1}</span>
+        <button class="play">${isVid ? "🔊 Дыбыспен көру" : "🔍 Үлкейту"}</button>
+      </div>`;
+    }).join("");
+    return `<div class="cat reveal">
+      <div class="cat-head"><span class="cat-num">${num}</span><h3 class="cat-title">${esc(c.title)}</h3></div>
+      ${c.desc ? `<p class="cat-desc">${esc(c.desc)}</p>` : ""}
+      <div class="rail">${cards}</div>
+      <a class="order-link" target="_blank" rel="noopener" href="${waLink(`Сәлеметсіз бе, Сымбат! Маған ${c.wa} керек еді`)}">Осындай видео тапсыру →</a>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- Пікірлер (скриншоттар) ---------- */
+function renderReviews(){
+  $("#reviews").innerHTML = REVIEWS.map((file, i) => `
+    <div class="card shot" data-src="${MEDIA + esc(file)}" data-type="photo">
+      <div class="ph"><div class="ic">💬</div>Пікір / профиль скриншоты<code>${MEDIA + esc(file)}</code></div>
+      <img alt="Оқушы пікірі ${i+1}" loading="lazy" decoding="async">
+      <span class="badge">#${i + 1}</span>
+      <button class="play">🔍 Үлкейту</button>
+    </div>`).join("");
+}
+
+/* ---------- Lazy-load: видео/фото экранға жақындағанда ғана жүктеледі ---------- */
+function setupLazyMedia(){
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(({target: card, isIntersecting}) => {
+      const media = card.querySelector("video, img");
+      if (!media) return;
+      if (isIntersecting && !card.dataset.started){
+        card.dataset.started = "1";
+        const ok = () => card.classList.add("loaded");
+        const bad = () => { card.classList.add("missing"); media.remove(); };
+        if (media.tagName === "VIDEO"){ media.addEventListener("loadeddata", ok, {once:true}); }
+        else { media.addEventListener("load", ok, {once:true}); }
+        media.addEventListener("error", bad, {once:true});
+        media.src = card.dataset.src;
+      }
+      // Видео тек көрініп тұрғанда ойнайды (телефон тежелмес үшін)
+      if (media.tagName === "VIDEO" && media.isConnected){
+        if (isIntersecting && !modalOpen) media.play().catch(()=>{});
+        else media.pause();
+      }
+    });
+  }, {rootMargin:"150px 0px", threshold:0.01});
+  $$(".card[data-src]").forEach(c => io.observe(c));
+}
+
+/* ---------- Курстар ---------- */
+function renderCourses(){
+  const total = String(COURSES.length).padStart(2, "0");
+  $("#courseList").innerHTML = COURSES.map((c, i) => {
+    const hit = CONFIG.hitCourse === i + 1;
+    return `<button class="course glass reveal${hit ? " is-hit" : ""}" data-course="${i}">
+      <div class="top"><span class="cnum">${String(i+1).padStart(2,"0")} / ${total}</span>${hit ? `<span class="hit">ХИТ 🔥</span>` : ""}</div>
+      <div class="emoji">${c.emoji}</div>
+      <h3>${esc(c.title)}</h3>
+      <div class="bottom"><span class="price grad">${fmt(c.price)} ₸</span><span class="arrow">→</span></div>
+    </button>`;
+  }).join("");
+  $$("[data-course]").forEach(b => b.addEventListener("click", () => openSheet(+b.dataset.course)));
+}
+
+/* ---------- Bottom sheet ---------- */
+function openSheet(i){
+  const c = COURSES[i];
+  $("#sheetBody").innerHTML = `
+    <div class="s-emoji">${c.emoji}</div>
+    <h3>${esc(c.title)}</h3>
+    <p class="s-desc">${esc(c.desc)}</p>
+    <h4>БАҒДАРЛАМАСЫ</h4>
+    <ul>${c.program.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+    <div class="s-price"><span>Бағасы</span><b class="grad">${fmt(c.price)} ₸</b></div>
+    <a class="btn btn-main" target="_blank" rel="noopener" href="${waLink(`Сәлеметсіз бе, Сымбат! «${c.title}» курсына жазылғым келеді`)}">Курсқа жазылу 💬</a>`;
+  $("#sheet").scrollTop = 0;
+  $("#sheet").classList.add("open"); $("#sheetBg").classList.add("open");
+  document.body.classList.add("locked");
+}
+function closeSheet(){
+  $("#sheet").classList.remove("open"); $("#sheetBg").classList.remove("open");
+  document.body.classList.remove("locked");
+}
+
+/* Төмен сырғытып жабу (свайп) */
+(function swipeToClose(){
+  let y0 = null;
+  const s = $("#sheet");
+  s.addEventListener("touchstart", e => { y0 = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive:true});
+  s.addEventListener("touchend", e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) closeSheet(); y0 = null; });
+})();
+
+/* ---------- FAQ (accordion) ---------- */
+function renderFaq(){
+  $("#faqList").innerHTML = FAQ.map(([q, a]) => `
+    <div class="qa glass reveal">
+      <button aria-expanded="false"><span>${esc(q)}</span><span class="pm">+</span></button>
+      <div class="ans"><div><p>${esc(a)}</p></div></div>
+    </div>`).join("");
+  $$(".qa button").forEach(b => b.addEventListener("click", () => {
+    const qa = b.parentElement, open = !qa.classList.contains("open");
+    $$(".qa.open").forEach(x => { x.classList.remove("open"); x.firstElementChild.setAttribute("aria-expanded","false"); });
+    if (open){ qa.classList.add("open"); b.setAttribute("aria-expanded","true"); }
+  }));
+}
+
+/* ---------- Музыка ---------- */
+const bgm = $("#bgm");
+let musicOn = false, resumeAfterModal = false;
+function setMusicUI(){ $("#musicBtn").classList.toggle("on", musicOn); }
+function playMusic(){
+  if (!bgm.src) bgm.src = CONFIG.music;
+  bgm.volume = CONFIG.musicVolume;
+  return bgm.play().then(() => { musicOn = true; setMusicUI(); })
+                   .catch(() => { musicOn = false; setMusicUI(); });
+}
+function stopMusic(){ bgm.pause(); musicOn = false; setMusicUI(); }
+$("#musicBtn").addEventListener("click", () => musicOn ? stopMusic() : playMusic());
+
+/* ---------- Кіру экраны ---------- */
+$("#enterBtn").addEventListener("click", () => {
+  playMusic();                         // музыка батырма басылғанда ғана қосылады
+  $("#intro").classList.add("hide");
+  document.body.classList.remove("locked");
+  setTimeout(() => $("#intro").remove(), 800);
+});
+
+/* ---------- Толық экран модаль ---------- */
+let modalOpen = false;
+function openModal(src, type, ratio){
+  modalOpen = true;
+  const m = $("#modal"), body = $("#modalBody");
+  m.classList.toggle("wide", ratio === "16/9");
+  $$(".card video").forEach(v => v.pause());                 // лентадағы видеоларды тоқтату
+  if (type === "video"){
+    resumeAfterModal = musicOn;                              // фондық музыканы паузаға қою
+    if (musicOn){ bgm.pause(); }
+    body.innerHTML = `<video controls playsinline autoplay src="${esc(src)}"></video>`;
+    const v = body.querySelector("video");
+    v.play().catch(()=>{});
+    v.addEventListener("error", () => body.innerHTML = `<div class="m-msg">🎬 Видео әлі қойылмаған<br><small>${esc(src)}</small></div>`);
+  } else {
+    body.innerHTML = `<img src="${esc(src)}" alt="">`;
+    body.querySelector("img").addEventListener("error", () => body.innerHTML = `<div class="m-msg">🖼️ Фото әлі қойылмаған<br><small>${esc(src)}</small></div>`);
   }
+  m.classList.add("open");
+  document.body.classList.add("locked");
 }
-
-/* прогресс сақтау */
-function save(){
-  const v = JSON.stringify([...done]);
-  try { if (tg && tg.CloudStorage) tg.CloudStorage.setItem("done", v); } catch(e){}
-  try { localStorage.setItem("done", v); } catch(e){}
-}
-function load(cb){
-  const fromLocal = () => { try { done = new Set(JSON.parse(localStorage.getItem("done")||"[]")); } catch(e){} cb(); };
-  try {
-    if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9")) {
-      tg.CloudStorage.getItem("done", (err,val)=>{
-        if (!err && val) { try { done = new Set(JSON.parse(val)); } catch(e){} cb(); }
-        else fromLocal();
-      });
-      return;
-    }
-  } catch(e){}
-  fromLocal();
-}
-
-function toast(t){
-  const el = document.getElementById("toast");
-  el.textContent = t; el.classList.add("show");
-  setTimeout(()=>el.classList.remove("show"), 1800);
-}
-
-function openLink(url){
-  if (!url) { toast("Бұл сабақ жақында ашылады ✨"); return; }
-  if (tg) {
-    if (url.startsWith("https://t.me/")) tg.openTelegramLink(url);
-    else tg.openLink(url);
-  } else window.open(url, "_blank");
-}
-
-function renderHome(){
-  const g = document.getElementById("grid");
-  g.innerHTML = "";
-  MODULES.forEach((m,i)=>{
-    const d = m.lessons.filter(l=>done.has(l.n)).length;
-    const el = document.createElement("div");
-    el.className = "mod";
-    el.innerHTML = `<div class="cover" style="background:${m.grad}">
-        <span class="num">0${i+1}</span>${m.emoji}<span class="cnt">${m.lessons.length} сабақ</span></div>
-      <b>${m.title}</b><span>${d ? d+" / "+m.lessons.length+" өтілді" : m.sub}</span>`;
-    el.onclick = ()=>openModule(m);
-    g.appendChild(el);
+function closeModal(){
+  const m = $("#modal"), v = m.querySelector("video");
+  if (v){ v.pause(); v.removeAttribute("src"); v.load(); }
+  m.classList.remove("open");
+  setTimeout(() => { if (!m.classList.contains("open")) $("#modalBody").innerHTML = ""; }, 300);
+  document.body.classList.remove("locked");
+  modalOpen = false;
+  if (resumeAfterModal){ playMusic(); resumeAfterModal = false; }   // музыканы қайта жалғастыру
+  // экранда тұрған лента видеоларын қайта қосу
+  $$(".card.loaded video").forEach(v => {
+    const r = v.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) v.play().catch(()=>{});
   });
-  const pct = Math.round(done.size / TOTAL * 100);
-  document.getElementById("barFill").style.width = pct+"%";
-  document.getElementById("progText").textContent = done.size+" / "+TOTAL+" сабақ";
-  document.getElementById("progPct").textContent = pct+"%";
 }
+document.addEventListener("click", e => {
+  const card = e.target.closest(".card[data-src]");
+  if (card && (e.target.closest(".play") || card.dataset.type === "photo")){
+    openModal(card.dataset.src, card.dataset.type, card.dataset.ratio);
+  }
+});
+$("#modalClose").addEventListener("click", closeModal);
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+$("#sheetBg").addEventListener("click", closeSheet);
+$("#sheetClose").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeModal(); closeSheet(); } });
 
-let current = null;
-function openModule(m){
-  current = m;
-  document.getElementById("home").style.display = "none";
-  document.getElementById("page").style.display = "block";
-  document.getElementById("phead").style.background = m.grad;
-  document.getElementById("phead").innerHTML =
-    `<div class="e">${m.emoji}</div><h1>${m.title}</h1><p>${m.lessons.length} сабақ · ${m.sub}</p>`;
-  renderList();
-  window.scrollTo(0,0);
-  if (tg) { tg.BackButton.show(); }
-}
-function renderList(){
-  const list = document.getElementById("list");
-  list.innerHTML = "";
-  current.lessons.forEach(l=>{
-    const row = document.createElement("div");
-    row.className = "les" + (done.has(l.n) ? " done" : "");
-    row.innerHTML = `<div class="ln">${l.n}</div>
-      <div class="lt">${l.t}<small>${l.link ? "▶ Сабақты ашу" : "Жақында"}</small></div>
-      <button class="chk" aria-label="өтілді">✓</button>`;
-    row.querySelector(".lt").onclick = ()=>openLink(l.link);
-    row.querySelector(".chk").onclick = ()=>{
-      if (done.has(l.n)) done.delete(l.n); else { done.add(l.n); toast("Керемет! Сабақ өтілді 🎉"); }
-      try { tg && tg.HapticFeedback.impactOccurred("light"); } catch(e){}
-      save(); renderList();
+/* ---------- Kaspi нөмірін көшіру ---------- */
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1800); }
+$("#copyBtn").addEventListener("click", async () => {
+  const num = CONFIG.kaspi.replace(/\s/g, "");
+  try { await navigator.clipboard.writeText(num); }
+  catch { const t = document.createElement("textarea"); t.value = num; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  const b = $("#copyBtn"); b.textContent = "Көшірілді ✓"; b.classList.add("ok"); toast("Kaspi нөмірі көшірілді ✓");
+  setTimeout(() => { b.textContent = "Көшіру 📋"; b.classList.remove("ok"); }, 2200);
+});
+
+/* ---------- Санағыштар (0-ден өседі) ---------- */
+function setupCounters(){
+  const io = new IntersectionObserver(entries => entries.forEach(({target, isIntersecting}) => {
+    if (!isIntersecting) return;
+    io.unobserve(target);
+    const end = CONFIG.stats[target.dataset.count] || 0, dur = 1800, t0 = performance.now();
+    const step = now => {
+      const p = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      target.textContent = fmt(end * e) + (p === 1 ? "+" : "");
+      if (p < 1) requestAnimationFrame(step);
     };
-    list.appendChild(row);
-  });
+    requestAnimationFrame(step);
+  }), {threshold:.4});
+  $$("[data-count]").forEach(el => io.observe(el));
 }
-function goHome(){
-  document.getElementById("page").style.display = "none";
-  document.getElementById("home").style.display = "block";
-  if (tg) tg.BackButton.hide();
-  renderHome();
-}
-document.getElementById("backBtn").onclick = goHome;
-if (tg) tg.BackButton.onClick(goHome);
-document.getElementById("helpBtn").onclick = (e)=>{ e.preventDefault(); openLink(HELP_LINK); };
 
-load(renderHome);
+/* ---------- Скролл анимациясы ---------- */
+function setupReveal(){
+  const io = new IntersectionObserver(entries => entries.forEach(({target, isIntersecting}) => {
+    if (isIntersecting){ target.classList.add("in"); io.unobserve(target); }
+  }), {threshold:.12, rootMargin:"0px 0px -40px 0px"});
+  $$(".reveal").forEach(el => io.observe(el));
+}
+
+/* ---------- Шапка скролл кезінде ---------- */
+const header = $("header");
+addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 10), {passive:true});
+
+/* ---------- Іске қосу ---------- */
+applyConfig();
+renderPortfolio();
+renderReviews();
+renderCourses();
+renderFaq();
+setupLazyMedia();
+setupCounters();
+setupReveal();
 </script>
 </body>
 </html>
