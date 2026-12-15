@@ -32,9 +32,8 @@ export const FONTS = {
 
 /** Дауыс файлы видеоның қай секундында басталады (алдында — атау сахнасы) */
 export const VOICE_AT_SEC = 3.4;
-/** Дауыстан кейінгі жетістіктер монтажы: неше «доп» (beat), әр кадрға 2 доп */
-export const MONTAGE_SHOTS = 11;
-export const MONTAGE_BEATS_PER_SHOT = 2;
+/** Дауыстан кейінгі жетістіктер монтажының ұзақтығы, «доп» (beat) саны (shots.tsx-тағы кадрлар қосындысы) */
+export const MONTAGE_BEATS = 29;
 /** Финал ұзақтығы, сек */
 export const FINALE_SEC = 10.5;
 
@@ -73,7 +72,7 @@ export const BEAT_SEC = BEAT;
 export const VOICE_END_SEC = VOICE_AT_SEC + VOICE_DURATION;
 /** Монтаж: дауыс біткен соң бірінші доптан */
 export const MONTAGE_START_SEC = beatAfter(VOICE_AT_SEC + SENTENCES[SENTENCES.length - 1].end + 0.9);
-export const FINALE_START_SEC = MONTAGE_START_SEC + MONTAGE_SHOTS * MONTAGE_BEATS_PER_SHOT * BEAT;
+export const FINALE_START_SEC = MONTAGE_START_SEC + MONTAGE_BEATS * BEAT;
 export const TOTAL_FRAMES = sec(FINALE_START_SEC + FINALE_SEC);
 
 export const AUDIO = audioManifest as {

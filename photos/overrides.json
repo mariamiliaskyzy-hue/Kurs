@@ -1,6 +1,8 @@
 {
  "_comment": "Қолмен түзетулер. rotate: сағат тіліне қарсы градус (0/90/180/270). ig_cleanup: Instagram/телефон белгілерін өшіру — crop_bottom (пиксель, түзетілген суретте), inpaint [[x,y,w,h]].",
- "rotate": {},
+ "rotate": {
+  "akerke/02_phd_diplom.jpg": 90
+ },
  "ig_cleanup": {
   "sport/abdanbek_tu_instagram.jpg": {
    "crop_bottom": 758,

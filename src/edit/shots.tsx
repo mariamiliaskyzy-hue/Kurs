@@ -1,8 +1,8 @@
 import React from 'react';
-import {A, BEAT_SEC, COLORS, FINALE_SEC, FINALE_START_SEC, MONTAGE_BEATS_PER_SHOT, MONTAGE_START_SEC, S, sec} from '../config';
+import {A, BEAT_SEC, COLORS, FINALE_SEC, FINALE_START_SEC, MONTAGE_BEATS, MONTAGE_START_SEC, S, sec} from '../config';
 import {ShotDef, Tr} from './engine';
 import {Caption, Collage, Credits, DarkBg, GoldFrame, Line, Slam, Split, Still, YearStamp} from './primitives';
-import {BeforeAfter, FinaleCard, FlagCard, LeaderCard, OrnamentWord, Ring35, TextHero, TitleCard} from './cards';
+import {BeforeAfter, FinaleCard, FlagCard, LeaderCard, OrnamentWord, Ring35, TitleCard, VideoFramed} from './cards';
 import {hasPhoto} from '../lib/util';
 import {AbsoluteFill} from 'remotion';
 import building from '../../public/photos/building/building.json';
@@ -187,18 +187,35 @@ add('g7', lead(S('g7')), 'zoom', (at) => (
 ));
 // Референс-1 «титр бағаны»: жолдар дикторға ілеседі, сурет ауысып тұрады (ауысу тек сол жақта)
 const careerLines = (at: number) => [
-  {t: 'Бүгінгі таңда', at: L(at, S('g8')) + 3, small: true},
-  {t: 'Техника ғылымдарының докторлары', at: L(at, S('g8') + 0.9)},
-  {t: 'Медицина докторлары', at: L(at, A('g8', 'медицина'))},
+  {t: 'Бүгінгі таңда', at: L(at, S('g8')) - 30, small: true},
+  {t: 'Техника ғылымдарының докторлары', at: L(at, S('g8')) - 30},
+  {t: 'Медицина докторлары', at: L(at, A('g8', 'медицина')) - 30},
   {t: 'Педагогика ғылымдарының кандидаттары', at: L(at, S('g9'))},
   {t: 'Тіл ғылымдарының шеберлері', at: L(at, A('g9', 'тіл'))},
   {t: 'және басқа мамандық иелері', at: L(at, S('g10'))},
   {t: 'Қазақстанның түкпір-түкпірінде', at: L(at, A('g10', 'Қазақстанның')), big: true},
 ];
-add('g8', lead(S('g8')), 'black', (at) => (
+// Мектептің үздік түлегі, PhD — «техника ғылымдарының докторлары» тұсында
+add('g8', lead(S('g8')), 'black', () => (
   <>
-    <Still k="achievements/a07_oqushylar_ecosana" place="left" mode="framed" />
-    <Credits side="right" width={720} lines={careerLines(at)} />
+    <Still k="akerke/01_portret" place="left" />
+    <Credits
+      side="right"
+      width={760}
+      lines={[
+        {t: 'Мектептің үздік түлегі', at: 3, small: true},
+        {t: 'Әріпбаева Ақерке', at: 6, big: true},
+        {t: 'Ерқосайқызы', at: 10, gold: true},
+        {t: 'Философия докторы (PhD)', at: 22},
+        {t: 'Тоқыма материалдарының технологиясы және жобалау', at: 30, small: true},
+      ]}
+    />
+  </>
+), 'Ә. Ақерке · PhD');
+add('g8b', A('g8', 'медицина') - 0.1, 'flash', () => (
+  <>
+    <Still k="akerke/02_phd_diplom" mode="framed" />
+    <Caption title="Философия докторы (PhD)" sub="Әріпбаева Ақерке · 2019" at={4} />
   </>
 ));
 add('g9', lead(S('g9')), 'glitch', (at) => (
@@ -246,7 +263,7 @@ add('l5', lead(S('l5')), 'zoom', (at) => (
   </>
 ));
 add('l6', lead(S('l6')), 'whip', () => <LeaderCard k={hasPhoto('leaders/uash_boribekov') ? 'leaders/uash_boribekov' : null} monogram="БУ" name={'Бөрібеков\nУәш'} years="1997–2001" nameAt={4} />);
-add('l7', lead(S('l7')), 'whip', () => <LeaderCard k={null} monogram="ТА" name={'Тағаев\nАбзал'} years="2011–2022" nameAt={4} />);
+add('l7', lead(S('l7')), 'whip', () => <LeaderCard k="leaders/abzal_tagaev" monogram="ТА" name={'Тағаев\nАбзал'} years="2011–2022" nameAt={4} />);
 add('l8', lead(S('l8')), 'whip', () => <LeaderCard k={hasPhoto('leaders/balzhan_duren') ? 'leaders/balzhan_duren' : null} monogram="ДБ" name={'Дүрен\nБалжан'} years="2022–2024" nameAt={4} />);
 add('l9', lead(S('l9')), 'flash', (at) => (
   <LeaderCard
@@ -291,22 +308,54 @@ add('a0', lead(S('a0')), 'zoom', (at) => (
   </>
 ), '6 · Жетістіктер');
 
-// Дауыстан кейінгі монтаж: фортепиано доптарына (beat) кесіледі
-type M = {el: () => React.ReactNode; tr: Tr};
+// Дауыстан кейінгі монтаж: фортепиано доптарына (beat) кесіледі; beats — кадр ұзақтығы
+type M = {el: () => React.ReactNode; tr: Tr; beats: number; label?: string};
 const montage: M[] = [
-  {tr: 'flash', el: () => (<><Still k="umenova/01_maqala_kolik" place="left" /><Credits side="right" width={720} lines={[{t: 'Еліміздің ұстазы', at: 2, small: true}, {t: 'Шарипа Үменова', at: 4, big: true}, {t: '«Көшбасшы педагог – 2021» жеңімпазы', at: 10}]} /></>)},
-  {tr: 'glitch', el: () => (<><Still k="umenova/02_altynsarin_kualik" /><Caption title="«Ы. Алтынсарин» төсбелгісі" sub="2024 жыл" at={3} /></>)},
-  {tr: 'zoom', el: () => (<><Still k="arystanbai/01_golden_dream" place="left" /><Credits side="right" width={720} lines={[{t: 'Мектеп түлегі · вокал', at: 2, small: true}, {t: 'Нұрғиса Арыстанбай', at: 4, big: true}, {t: '«Golden Dream» халықаралық фестивалі, Болгария', at: 10}]} /></>)},
-  {tr: 'shake', el: () => <TextHero kicker="МЕКТЕП ТҮЛЕГІ · БОКС" name="НҰРҒАНАТ РАЙС" lines={['Қазақстанның бірнеше дүркін чемпионы', 'Азия ойындарының күміс жүлдегері', '«Странджа» кубогының жүлдегері']} />},
-  {tr: 'flash', el: () => (<><Still k="sport/abdanbek_qazaq_kuresi_belbeu" place="left" /><Credits side="right" width={720} lines={[{t: 'Мектеп түлегі · белбеу күресі', at: 2, small: true}, {t: 'Абданбек Жалғасбек', at: 4, big: true}, {t: '«Азия балалары» ойындарының жеңімпазы · Якутск, 55 кг', at: 10}]} /></>)},
-  {tr: 'whip', el: () => (<><Still k="sport/abdanbek_medaldar" place="right" /><Credits side="left" width={640} lines={[{t: '2024 қорытындысы', at: 2, small: true}, {t: '«Жылдың үздік спортшысы»', at: 4, big: true}, {t: 'Жаттықтырушысы — Жандәулет Кожабеков', at: 10}]} /></>)},
-  {tr: 'glitch', el: () => (<><Still k="sport/abdanbek_tu_instagram" /><Caption title="Қазақ күресі · бокс · каратэ" sub="медальдар мен чемпиондық белбеулер" at={3} /></>)},
-  {tr: 'shake', el: () => <Split ks={['achievements/a08_qyz_diplommen', 'achievements/a09_ul_diplommen', 'achievements/a06_samruk_konkurs']} />},
-  {tr: 'flash', el: () => (<><Still k="achievements/a01_medaldar_tusti_qabyrga" /><Caption title="Жеңістер шежіресі" sub="облыстық, республикалық, халықаралық" at={3} /></>)},
-  {tr: 'zoom', el: () => <Split ks={['achievements/a05_zhenimpazdar_kubokpen', 'achievements/a03_respublikalyq_konkurs', 'achievements/a12_ozhuran_aldynda']} />},
-  {tr: 'glitch', el: () => (<><Still k="achievements/a11_medaldar_tu_aldynda" /><GoldFrame /><Caption title="Мақтанышымыз — шәкірттер" at={3} /></>)},
+  {beats: 2, tr: 'flash', label: '7 · Жетістіктер монтажы', el: () => (<><Still k="umenova/01_maqala_kolik" place="left" /><Credits side="right" width={720} lines={[{t: 'Еліміздің ұстазы', at: 2, small: true}, {t: 'Шарипа Үменова', at: 4, big: true}, {t: '«Көшбасшы педагог – 2021» жеңімпазы', at: 10}]} /></>)},
+  {beats: 2, tr: 'glitch', el: () => (<><Still k="umenova/02_altynsarin_kualik" /><Caption title="«Ы. Алтынсарин» төсбелгісі" sub="2024 жыл" at={3} /></>)},
+  {beats: 2, tr: 'zoom', el: () => (<><Still k="arystanbai/01_golden_dream" place="left" /><Credits side="right" width={720} lines={[{t: 'Мектеп түлегі · вокал', at: 2, small: true}, {t: 'Нұрғиса Арыстанбай', at: 4, big: true}, {t: '«Golden Dream» халықаралық фестивалі, Болгария', at: 10}]} /></>)},
+  {
+    beats: 4,
+    tr: 'shake',
+    label: 'Н. Райыс',
+    el: () => (
+      <>
+        <Still k="rais/01_boks" mode="framed" place="left" />
+        <Credits
+          side="right"
+          width={760}
+          lines={[
+            {t: 'Қазақстан мақтанышы · бокс', at: 2, small: true},
+            {t: 'Райыс Нұрқанат', at: 4, big: true},
+            {t: 'Нұрлыбекұлы', at: 7, gold: true},
+            {t: 'Қазақстанның бірнеше дүркін чемпионы', at: 14},
+            {t: 'Азия ойындарының күміс жүлдегері', at: 22},
+            {t: 'Әлем чемпионатына қатысушы', at: 30},
+            {t: '«Странджа» кубогы — кіші әлем чемпионатының жүлдегері', at: 38},
+            {t: 'Кәсіпқой бокста елеулі жетістіктер', at: 46},
+          ]}
+        />
+      </>
+    ),
+  },
+  {beats: 2, tr: 'flash', el: () => (<><Still k="sport/abdanbek_qazaq_kuresi_belbeu" place="left" /><Credits side="right" width={720} lines={[{t: 'Мектеп түлегі · белбеу күресі', at: 2, small: true}, {t: 'Абданбек Жалғасбек', at: 4, big: true}, {t: '«Азия балалары» ойындарының жеңімпазы · Якутск, 55 кг', at: 10}]} /></>)},
+  {beats: 2, tr: 'whip', el: () => (<><Still k="sport/abdanbek_medaldar" place="right" /><Credits side="left" width={640} lines={[{t: '2024 қорытындысы', at: 2, small: true}, {t: '«Жылдың үздік спортшысы»', at: 4, big: true}, {t: 'Жаттықтырушысы — Жандәулет Кожабеков', at: 10}]} /></>)},
+  {beats: 2, tr: 'glitch', el: () => (<><Still k="sport/abdanbek_tu_instagram" /><Caption title="Абданбек Жалғасбек" sub="Қазақстан туымен" at={3} /></>)},
+  {beats: 2, tr: 'shake', el: () => (<><Split ks={['sport/b1_chempiondar_belbeumen', 'sport/b2_kubokpen']} /><Caption title="Чемпиондар — мектеп мақтанышы" at={3} /></>)},
+  {beats: 2, tr: 'flash', el: () => (<><Still k="sport/b3_sportshylar_tobyi" /><Caption title="Қазақ күресі · бокс · каратэ" sub="медальдар мен чемпиондық белбеулер" at={3} /></>)},
+  {beats: 3, tr: 'zoom', el: () => (<><VideoFramed src="video/medal_ul.mp4" startFromSec={2} /><Caption title="Жас чемпиондар" sub="Тәуелсіз Қазақстан — мақтанышымыз!" at={6} side="right" /></>)},
+  {beats: 2, tr: 'glitch', el: () => <Split ks={['achievements/a08_qyz_diplommen', 'achievements/a09_ul_diplommen', 'achievements/a06_samruk_konkurs']} />},
+  {beats: 2, tr: 'flash', el: () => (<><Still k="achievements/a01_medaldar_tusti_qabyrga" /><Caption title="Жеңістер шежіресі" sub="облыстық, республикалық, халықаралық" at={3} /></>)},
+  {beats: 2, tr: 'zoom', el: () => (<><Split ks={['achievements/a05_zhenimpazdar_kubokpen', 'achievements/a03_respublikalyq_konkurs', 'achievements/a12_ozhuran_aldynda']} /><GoldFrame /></>)},
 ];
-montage.forEach((m, i) => add(`m${i + 1}`, MONTAGE_START_SEC + i * MONTAGE_BEATS_PER_SHOT * BEAT_SEC, m.tr, m.el, i === 0 ? '7 · Жетістіктер монтажы' : undefined));
+{
+  let b = 0;
+  montage.forEach((m, i) => {
+    add(`m${i + 1}`, MONTAGE_START_SEC + b * BEAT_SEC, m.tr, m.el, m.label);
+    b += m.beats;
+  });
+  if (b !== MONTAGE_BEATS) throw new Error(`Монтаж доптары ${b} ≠ config.MONTAGE_BEATS ${MONTAGE_BEATS}`);
+}
 
 // ───────────────────────── 8. ФИНАЛ ─────────────────────────
 add('fin', FINALE_START_SEC, 'flash', () => <FinaleCard dur={sec(FINALE_SEC)} />, '8 · Финал');

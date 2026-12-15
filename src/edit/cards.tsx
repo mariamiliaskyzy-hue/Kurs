@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
 import {COLORS, FONTS, HEIGHT, SAFE, WIDTH} from '../config';
 import {ease, file, photo, tween} from '../lib/util';
 import {KoshkarMuiz, OrnamentPattern, OrnamentRing} from '../components/Ornament';
@@ -227,5 +227,19 @@ export const FinaleCard: React.FC<{dur: number}> = ({dur}) => {
       </AbsoluteFill>
       <GoldParticles count={120} seed="fin" opacity={1 - out * 0.8} burst={burst} burstOrigin={[0.5, 0.55]} />
     </AbsoluteFill>
+  );
+};
+
+/** Тік видео-фрагмент (дыбыссыз) рамкада, қараңғы фон үстінде */
+export const VideoFramed: React.FC<{src: string; startFromSec?: number; h?: number; ar?: number}> = ({src, startFromSec = 0, h = HEIGHT - 2 * SAFE.y - 30, ar = 464 / 832}) => {
+  const w = h * ar;
+  return (
+    <DarkBg>
+      <OrnamentPattern opacity={0.05} />
+      <div style={{position: 'absolute', left: (WIDTH - w) / 2 - 10, top: (HEIGHT - h) / 2 - 10, padding: 10, background: '#F7F3EA', boxShadow: '0 40px 80px rgba(0,0,0,.65)'}}>
+        <OffthreadVideo src={staticFile(src)} muted startFrom={Math.round(startFromSec * 30)} style={{width: w, height: h, objectFit: 'cover', display: 'block'}} />
+      </div>
+      <Vignette strength={0.6} />
+    </DarkBg>
   );
 };
