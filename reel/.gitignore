@@ -1,0 +1,5 @@
+node_modules/
+voices/
+out/stills/
+out/symbat_raw.mp4
+*.tmp.wav
