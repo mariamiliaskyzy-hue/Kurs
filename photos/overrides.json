@@ -1,0 +1,31 @@
+{
+ "_comment": "Қолмен түзетулер. rotate: сағат тіліне қарсы градус (0/90/180/270). ig_cleanup: Instagram/телефон белгілерін өшіру — crop_bottom (пиксель, түзетілген суретте), inpaint [[x,y,w,h]].",
+ "rotate": {},
+ "ig_cleanup": {
+  "sport/abdanbek_tu_instagram.jpg": {
+   "crop_bottom": 758,
+   "inpaint": [
+    [
+     1028,
+     40,
+     116,
+     92
+    ]
+   ]
+  },
+  "sport/abdanbek_qazaq_kuresi_belbeu.jpg": {
+   "inpaint": [
+    [
+     1018,
+     1455,
+     100,
+     100
+    ]
+   ]
+  },
+  "achievements/a12_ozhuran_aldynda.jpg": {
+   "crop_bottom": 1525,
+   "inpaint": []
+  }
+ }
+}

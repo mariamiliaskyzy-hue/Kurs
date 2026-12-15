@@ -1,0 +1,7 @@
+node_modules/
+out/
+.remotion/
+*.log
+# prepare-assets арқылы қайта жасалады
+public/photos/
+public/audio/

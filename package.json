@@ -1,0 +1,30 @@
+{
+  "name": "tarih-pen-tagylym",
+  "version": "1.0.0",
+  "private": true,
+  "description": "«Тарих пен тағылым» — №106 «Қайнарбұлақ» мектебі. Тәуелсіздікке 35 жыл. Remotion деректі видео.",
+  "scripts": {
+    "prepare-assets": "python3 scripts/prepare_photos.py && python3 scripts/make_building.py && python3 scripts/prepare_audio.py && python3 scripts/align_voice.py && node scripts/timecodes.mjs",
+    "align": "python3 scripts/prepare_audio.py && python3 scripts/align_voice.py && node scripts/timecodes.mjs",
+    "studio": "remotion studio src/index.ts",
+    "stills": "node scripts/timecodes.mjs && node scripts/render_stills.mjs 0.5",
+    "render": "remotion render src/index.ts TarihPenTagylym out/tarih-pen-tagylym.mp4 --codec=h264 --crf=18 --audio-codec=aac --audio-bitrate=320k",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/media-utils": "^4.0.550",
+    "@remotion/paths": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.0.2"
+  }
+}
