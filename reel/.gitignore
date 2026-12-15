@@ -7,3 +7,8 @@ out/symbat_raw.mp4
 assets/symbat_photo.jpg
 public/avatar/symbat.png
 out/*.mp4
+# your own voice recordings (kept local)
+voice/*.wav
+voice/*.mp3
+voice/src/
+public/audio/vo/
