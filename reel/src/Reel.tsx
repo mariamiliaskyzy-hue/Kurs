@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, interpolate, delayRender, continueRender} from 'remotion';
+import {AbsoluteFill, Img, Audio, Sequence, staticFile, useCurrentFrame, interpolate, delayRender, continueRender} from 'remotion';
 import {CUES, DURATION, TL, TRANSITION, scene, sec, COLORS} from './config';
 import {Subtitles} from './components/Subtitles';
 import {CameraBadge} from './components/CameraBadge';
@@ -69,6 +69,8 @@ export const Reel: React.FC = () => {
   const badge = Math.min(...room.map((s) => interpolate(t, [s.start - 0.2, s.start + 0.1, s.end - 0.1, s.end + 0.2], [1, 0, 0, 1], clamp)));
   return (
     <AbsoluteFill style={{background: COLORS.bg}}>
+      {/* preload avatar photo so SVG <image> is decoded before capture */}
+      <Img src={staticFile('avatar/symbat.png')} style={{position: 'absolute', width: 1, height: 1, opacity: 0}} />
       {TL.scenes.map((s) => {
         const sc = scene(s.id);
         const Comp = SCENES[s.id][0];

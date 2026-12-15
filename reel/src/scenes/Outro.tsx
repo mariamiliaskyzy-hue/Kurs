@@ -1,7 +1,8 @@
 import React from 'react';
 import {useCurrentFrame, interpolate, useVideoConfig, spring} from 'remotion';
-import {Room} from '../components/Room';
 import {Avatar} from '../components/Avatar';
+import {Room} from '../components/Room';
+
 import {blinkAt, lipAt, clamp, ease} from '../components/ui';
 import {LaptopIdle} from './Intro';
 import {SceneProps, SceneMeta} from './types';
@@ -19,16 +20,15 @@ export const Outro: React.FC<SceneProps> = ({from}) => {
   const done = t >= CLICK;
   const press = t >= CLICK - 0.05 && t < CLICK + 0.12 ? 0.93 : 1;
   const roll = interpolate(t, [CLICK + 0.1, CLICK + 0.45], [0, 1], {...clamp, easing: ease});
-  const wave = Math.sin(f / 5) * 16 - 6;
   return (
     <div style={{position: 'absolute', inset: 0}}>
-      <Room avatar={{id: 'outro', mouthOpen: lipAt(from + f), blink: blinkAt(f), wave, smile: 1, tilt: Math.sin(f / 20) * 3}} screen={<LaptopIdle />} />
+      <Room avatar={{id: 'outro', mouthOpen: lipAt(from + f), tilt: Math.sin(f / 20) * 3}} screen={<LaptopIdle />} />
       <div style={{position: 'absolute', left: 80, top: 150, width: 920, padding: 40, borderRadius: 36, background: 'rgba(28,28,32,.96)', boxShadow: '0 30px 80px rgba(0,0,0,.6), 0 0 0 2px #33333b',
         fontFamily: FONT, color: '#fff', transform: `translateY(${(1 - cardIn) * -400}px) scale(${0.9 + 0.1 * cardIn})`, opacity: cardIn}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 34}}>
           <div style={{width: 170, height: 170, borderRadius: 85, padding: 7, background: `conic-gradient(${COLORS.yellow}, ${COLORS.coral}, #c33ad6, ${COLORS.yellow})`}}>
             <div style={{width: '100%', height: '100%', borderRadius: '50%', background: '#2a1d24', overflow: 'hidden', border: '5px solid #1c1c20', position: 'relative'}}>
-              <div style={{position: 'absolute', left: -38, top: -22}}><Avatar id="pf" size={230} outline={3} mouthOpen={0} /></div>
+              <div style={{position: 'absolute', left: -25, top: -65}}><Avatar id="pf" size={230} body={false} outline={3} /></div>
             </div>
           </div>
           <div style={{flex: 1, display: 'flex', justifyContent: 'space-around', textAlign: 'center'}}>

@@ -19,10 +19,9 @@ const LaptopIdle: React.FC = () => {
 export const Intro: React.FC<SceneProps> = ({from}) => {
   const f = useCurrentFrame();
   const push = interpolate(f, [0, 200], [1.0, 1.07], clamp);
-  const wave = f < 100 ? -10 + Math.sin(f / 5) * 14 : null;
   return (
     <div style={{position: 'absolute', inset: 0, transform: `scale(${push})`, transformOrigin: '55% 45%'}}>
-      <Room avatar={{id: 'intro', mouthOpen: lipAt(from + f), blink: blinkAt(f), tilt: Math.sin(f / 25) * 2.5, wave, smile: 1}} screen={<LaptopIdle />} />
+      <Room avatar={{id: 'intro', mouthOpen: lipAt(from + f), tilt: Math.sin(f / 25) * 2.5}} screen={<LaptopIdle />} />
     </div>
   );
 };

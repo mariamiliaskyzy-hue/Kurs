@@ -39,7 +39,7 @@ export const Carpet: React.FC<{w: number; h: number}> = ({w, h}) => {
 };
 
 /** Night room: carpet, window, warm lamp, desk with laptop and tea. Screen content via `screen`. */
-export const Room: React.FC<{avatar?: AvatarProps; screen?: React.ReactNode; avatarX?: number; children?: React.ReactNode}> = ({avatar, screen, avatarX = 330, children}) => {
+export const Room: React.FC<{avatar?: AvatarProps; screen?: React.ReactNode; avatarX?: number; children?: React.ReactNode}> = ({avatar, screen, avatarX = 360, children}) => {
   const f = useCurrentFrame();
   const flicker = 0.92 + 0.04 * Math.sin(f / 9) + 0.03 * Math.sin(f / 3.7);
   return (
@@ -59,7 +59,7 @@ export const Room: React.FC<{avatar?: AvatarProps; screen?: React.ReactNode; ava
       <div style={{position: 'absolute', left: 520, top: 520, width: 900, height: 900, borderRadius: '50%',
         background: 'radial-gradient(circle, rgba(255,184,107,.38), rgba(255,140,80,.12) 45%, transparent 70%)', opacity: flicker}} />
       {/* avatar */}
-      {avatar && <div style={{position: 'absolute', left: avatarX, top: 560}}><Avatar size={600} {...avatar} /></div>}
+      {avatar && <div style={{position: 'absolute', left: avatarX, top: 470 + Math.sin(f / 22) * 4}}><Avatar size={560} {...avatar} /></div>}
       {/* desk */}
       <div style={{position: 'absolute', left: 0, right: 0, top: 1190, bottom: 0, background: 'linear-gradient(#7a4e36, #5a3826 6%, #3b241a)'}} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 1190, height: 22, background: '#9a6646'}} />

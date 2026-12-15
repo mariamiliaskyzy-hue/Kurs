@@ -21,7 +21,7 @@ const DoneScreen: React.FC = () => {
       </div>
       {/* mini reel playing */}
       <div style={{width: 132, height: 236, borderRadius: 16, border: '4px solid #333', overflow: 'hidden', position: 'relative', background: '#251a22'}}>
-        <div style={{position: 'absolute', left: -14, top: 26}}><Avatar id="mini" size={160} mouthOpen={Math.abs(Math.sin(f / 4)) * 0.8} outline={3} /></div>
+        <div style={{position: 'absolute', left: -12, top: 34}}><Avatar id="mini" size={150} mouthOpen={Math.abs(Math.sin(f / 4)) * 0.8} outline={4} /></div>
         <div style={{position: 'absolute', bottom: 22, width: '100%', textAlign: 'center', fontWeight: 900, fontSize: 15, color: COLORS.yellow, WebkitTextStroke: '3px #000', paintOrder: 'stroke fill'}}>
           {['CLAUDE', 'CODE', 'БӘРІН', 'ӨЗІ'][Math.floor(f / 18) % 4]}
         </div>
@@ -40,7 +40,7 @@ export const Done: React.FC<SceneProps> = ({from}) => {
   const scale = 2.1 - 1.1 * z;
   return (
     <div style={{position: 'absolute', inset: 0, transform: `scale(${scale})`, transformOrigin: '270px 1010px'}}>
-      <Room avatar={{id: 'done', mouthOpen: lipAt(from + f), blink: blinkAt(f + 50), cup: true, tilt: -3, look: -0.6}} screen={<DoneScreen />} />
+      <Room avatar={{id: 'done', mouthOpen: lipAt(from + f), tilt: -3}} screen={<DoneScreen />} />
     </div>
   );
 };

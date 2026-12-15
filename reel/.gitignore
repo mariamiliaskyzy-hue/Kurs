@@ -3,3 +3,7 @@ voices/
 out/stills/
 out/symbat_raw.mp4
 *.tmp.wav
+# personal photo + renders that contain it: kept local, not published
+assets/symbat_photo.jpg
+public/avatar/symbat.png
+out/*.mp4

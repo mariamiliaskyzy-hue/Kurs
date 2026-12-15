@@ -1,7 +1,8 @@
 import React from 'react';
 import {useCurrentFrame, useVideoConfig, interpolate, spring} from 'remotion';
-import {Backdrop} from '../components/Backdrop';
 import {Avatar} from '../components/Avatar';
+import {Backdrop} from '../components/Backdrop';
+
 import {Card, Caret, Check, clamp, ease, typed, lipAt, blinkAt, Spark} from '../components/ui';
 import {SceneProps, SceneMeta} from './types';
 import {COLORS, FONT, MONO, MONTAGE as M, TEXT} from '../config';
@@ -88,7 +89,7 @@ export const Montage: React.FC<SceneProps> = ({from}) => {
 
         {/* ---------- phone preview ---------- */}
         <div style={{position: 'absolute', left: 20, top: MID_Y, width: 242, height: MID_H - 10, borderRadius: 30, border: '6px solid #3a3a42', background: 'linear-gradient(#2a1d2c, #1a1420)', overflow: 'hidden'}}>
-          <div style={{position: 'absolute', left: -6, top: 70}}><Avatar id="ph" size={250} outline={4} mouthOpen={lipAt(from + f)} blink={blinkAt(f)} /></div>
+          <div style={{position: 'absolute', left: 0, top: 62}}><Avatar id="ph" size={230} outline={6} mouthOpen={lipAt(from + f)} /></div>
           {/* word-by-word subtitle demo */}
           {t >= M.subStart && t < M.fixStart && (
             <div style={{position: 'absolute', left: 10, right: 10, bottom: 46, textAlign: 'center', fontWeight: 900, fontSize: 24, lineHeight: 1.1}}>
