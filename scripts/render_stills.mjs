@@ -1,4 +1,4 @@
-// Әр бөлімнен 1–2 кадр (still) шығару: мәтін суретті жаппауын, қазақ әріптерін, сурет бағытын тексеру үшін.
+// Әр монтаж кадрынан 1 кадр (still) шығару: мәтін суретті жаппауын, қазақ әріптерін, сурет бағытын тексеру үшін.
 // Қолданылуы: node scripts/render_stills.mjs [scale=0.5] [frame1,frame2,...]
 import {bundle} from '@remotion/bundler';
 import {renderStill, selectComposition} from '@remotion/renderer';
@@ -13,13 +13,13 @@ const browserExecutable = fs.existsSync(shell) ? shell : undefined;
 
 const serveUrl = await bundle({entryPoint: path.join(root, 'src/index.ts'), publicDir: path.join(root, 'public')});
 const comp = await selectComposition({serveUrl, id: 'TarihPenTagylym', browserExecutable});
-const timing = JSON.parse(fs.readFileSync(path.join(root, 'out/sections.json'), 'utf8'));
+const shots = JSON.parse(fs.readFileSync(path.join(root, 'out/shots.json'), 'utf8'));
 const outDir = path.join(root, 'out/stills');
 fs.mkdirSync(outDir, {recursive: true});
 
 const frames = only
   ? only.map((f) => ({name: `f${f}`, frame: f}))
-  : timing.flatMap((s) => s.probe.map((f, i) => ({name: `${s.id}_${i + 1}`, frame: f})));
+  : shots.map((s, i) => ({name: `${String(i + 1).padStart(2, '0')}_${s.id}`, frame: s.probe}));
 
 for (const {name, frame} of frames) {
   const output = path.join(outDir, `${name}.jpg`);

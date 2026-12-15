@@ -1,10 +1,9 @@
 /**
  * БАРЛЫҚ УАҚЫТ ОСЫ ФАЙЛДА.
- * Дауыс уақыттары → src/timing.generated.json (scripts/align_voice.py шығарады).
- * Мұнда тек видеодағы орналасу ережелері: интро ұзақтығы, бөлімдер арасындағы үзіліс т.б.
+ * Дауыс уақыттары → src/timing.generated.json (scripts/align_voice.py шығарады, whisper арқылы).
+ * Монтаж (кадрлар тізімі) → src/edit/shots.tsx: әр кадр осы файлдағы S()/E()/A()/beat() арқылы уақытталады.
  */
 import timing from './timing.generated.json';
-import narration from '../script/narration.json';
 import audioManifest from '../public/audio/audio.json';
 
 export const FPS = 30;
@@ -31,126 +30,51 @@ export const FONTS = {
   body: "'Montserrat', sans-serif",
 };
 
-/** Интродағы атау сахнасы (дауыс басталғанға дейін), сек */
-export const INTRO_TITLE_SEC = 7.2;
-/** Бөлім суреті дауыстан қаншалық бұрын ауысады, сек */
-export const VISUAL_LEAD_SEC = 0.45;
-/** Бөлімдер арасындағы демалыс (әуен «тыныс алады»), сек */
-export const SECTION_GAP_SEC: Record<string, number> = {
-  intro: 0.9,
-  history: 0.7,
-  growth: 0.6,
-  leaders: 0.6,
-  building: 0.5,
-  achIntro: 0.3,
-  umenova: 0.5,
-  rais: 0.5,
-  arystanbai: 0.5,
-  abdanbek: 0.4,
-  sport: 0.8,
-  finale: 0,
+/** Дауыс файлы видеоның қай секундында басталады (алдында — атау сахнасы) */
+export const VOICE_AT_SEC = 3.4;
+/** Дауыстан кейінгі жетістіктер монтажы: неше «доп» (beat), әр кадрға 2 доп */
+export const MONTAGE_SHOTS = 11;
+export const MONTAGE_BEATS_PER_SHOT = 2;
+/** Финал ұзақтығы, сек */
+export const FINALE_SEC = 10.5;
+
+/** Фортепиано әуенінің ырғағы (scripts/prepare_audio.py: BPM 66, бірінші такт 1.0 c) */
+export const MUSIC_BPM = 66;
+export const MUSIC_FIRST_BEAT_SEC = 1.0;
+
+export type RawSentence = {id: string; section: string; text: string; start: number; end: number; anchorTimes: Record<string, number>};
+export const SENTENCES = timing.sentences as RawSentence[];
+export const VOICE_DURATION: number = timing.voiceDuration;
+export const TIMING_METHOD: string = timing.method;
+
+export const sec = (s: number) => Math.round(s * FPS);
+
+const find = (id: string) => {
+  const s = SENTENCES.find((x) => x.id === id);
+  if (!s) throw new Error('Сөйлем жоқ: ' + id);
+  return s;
 };
-/** Финалдан кейінгі бөлшектер жарылысы + fade, сек */
-export const OUTRO_TAIL_SEC = 6.5;
-
-export type SectionId =
-  | 'intro'
-  | 'history'
-  | 'growth'
-  | 'leaders'
-  | 'building'
-  | 'achIntro'
-  | 'umenova'
-  | 'rais'
-  | 'arystanbai'
-  | 'abdanbek'
-  | 'sport'
-  | 'finale';
-
-export type Sentence = {
-  id: string;
-  text: string;
-  /** бөлім басынан кадр */
-  from: number;
-  to: number;
-  anchors: Record<string, number>;
+/** Сөйлем басы (видео секунды) */
+export const S = (id: string) => VOICE_AT_SEC + find(id).start;
+/** Сөйлем соңы (видео секунды) */
+export const E = (id: string) => VOICE_AT_SEC + find(id).end;
+/** Сөйлем ішіндегі сөз (анкер) басы (видео секунды) */
+export const A = (id: string, word: string) => {
+  const s = find(id);
+  return VOICE_AT_SEC + (s.anchorTimes[word] ?? s.start);
 };
 
-export type SectionTiming = {
-  id: SectionId;
-  title: string;
-  /** видеодағы бастау кадры */
-  from: number;
-  durationInFrames: number;
-  /** дауыс клипі: видеодағы кадр және файл ішіндегі аралық (сек) */
-  audioAt: number;
-  voiceStart: number;
-  voiceEnd: number;
-  sentences: Sentence[];
-};
+const BEAT = 60 / MUSIC_BPM;
+/** t секундынан кейінгі ең жақын доп (beat) */
+export const beatAfter = (t: number) => MUSIC_FIRST_BEAT_SEC + Math.ceil((t - MUSIC_FIRST_BEAT_SEC) / BEAT) * BEAT;
+export const BEAT_SEC = BEAT;
 
-const sec = (s: number) => Math.round(s * FPS);
-
-type RawSentence = {id: string; section: string; text: string; start: number; end: number; anchorTimes: Record<string, number>};
-const raw = timing.sentences as RawSentence[];
-
-function build(): {sections: SectionTiming[]; total: number} {
-  const order = narration.sections.map((s) => s.id as SectionId);
-  const out: SectionTiming[] = [];
-  let audioAtSec = INTRO_TITLE_SEC;
-  order.forEach((id, k) => {
-    const ss = raw.filter((r) => r.section === id);
-    const next = raw.filter((r) => r.section === order[k + 1]);
-    const voiceStart = Math.max(0, ss[0].start - 0.12);
-    const voiceEnd = Math.min(ss[ss.length - 1].end + 0.25, next.length ? next[0].start - 0.12 : Infinity);
-    const visualStartSec = k === 0 ? 0 : audioAtSec - VISUAL_LEAD_SEC;
-    const t: SectionTiming = {
-      id,
-      title: narration.sections[k].title,
-      from: sec(visualStartSec),
-      durationInFrames: 0,
-      audioAt: sec(audioAtSec),
-      voiceStart,
-      voiceEnd,
-      sentences: ss.map((s) => {
-        const toFrame = (vs: number) => sec(audioAtSec + (vs - voiceStart) - visualStartSec);
-        return {
-          id: s.id,
-          text: s.text,
-          from: toFrame(s.start),
-          to: toFrame(s.end),
-          anchors: Object.fromEntries(Object.entries(s.anchorTimes).map(([w, v]) => [w, toFrame(v)])),
-        };
-      }),
-    };
-    out.push(t);
-    audioAtSec += voiceEnd - voiceStart + (SECTION_GAP_SEC[id] ?? 0.5);
-  });
-  const last = out[out.length - 1];
-  const total = sec(audioAtSec - (SECTION_GAP_SEC.finale ?? 0) + OUTRO_TAIL_SEC);
-  out.forEach((s, i) => {
-    const end = i < out.length - 1 ? out[i + 1].from : total;
-    s.durationInFrames = end - s.from;
-  });
-  void last;
-  return {sections: out, total};
-}
-
-export const {sections: SECTIONS, total: TOTAL_FRAMES} = build();
-
-export const section = (id: SectionId) => SECTIONS.find((s) => s.id === id)!;
-export const sentence = (id: string) => {
-  for (const s of SECTIONS) {
-    const f = s.sentences.find((x) => x.id === id);
-    if (f) return f;
-  }
-  throw new Error('no sentence ' + id);
-};
-/** Бөлім ішіндегі анкер кадры (сөйлем + сөз) */
-export const anchor = (sentId: string, word: string) => {
-  const s = sentence(sentId);
-  return s.anchors[word] ?? s.from;
-};
+/** Дауыс аяқталатын сәт (видео секунды) */
+export const VOICE_END_SEC = VOICE_AT_SEC + VOICE_DURATION;
+/** Монтаж: дауыс біткен соң бірінші доптан */
+export const MONTAGE_START_SEC = beatAfter(VOICE_AT_SEC + SENTENCES[SENTENCES.length - 1].end + 0.9);
+export const FINALE_START_SEC = MONTAGE_START_SEC + MONTAGE_SHOTS * MONTAGE_BEATS_PER_SHOT * BEAT;
+export const TOTAL_FRAMES = sec(FINALE_START_SEC + FINALE_SEC);
 
 export const AUDIO = audioManifest as {
   voice: string | null;
@@ -162,4 +86,6 @@ export const AUDIO = audioManifest as {
 
 /** Дауыс жоқ болса — экранда субтитр (тексеру үшін). Дауыс қосылғанда өзі өшеді. */
 export const SHOW_SUBTITLES: boolean = AUDIO.voice === null;
-export const TIMING_METHOD: string = timing.method;
+
+/** Диктор сөйлеп тұрған аралықтар (видео кадрлары) — ducking үшін */
+export const SPEECH: [number, number][] = SENTENCES.map((s) => [sec(VOICE_AT_SEC + s.start), sec(VOICE_AT_SEC + s.end)]);

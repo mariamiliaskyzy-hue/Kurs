@@ -19,7 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NARR = ROOT / "script" / "narration.json"
 OUT = ROOT / "src" / "timing.generated.json"
-VOICE_CANDIDATES = [ROOT / "audio" / "voice.mp3", ROOT / "audio" / "voice.wav", ROOT / "public" / "audio" / "voice.mp3"]
+VOICE_CANDIDATES = [ROOT / "public" / "audio" / n for n in ("voice.m4a", "voice.mp3", "voice.wav")] + \
+    [ROOT / "audio" / n for n in ("voice.mp3", "voice.wav", "voice.m4a", "voice_raw.m4a")]
+WORDS_CACHE = ROOT / "script" / "whisper_words.json"  # whisper нәтижесі (дауыс өзгерсе қайта есептеледі)
 
 VOWELS = set("аәеиоөұүыіэюяуёaeiouy")
 SYL_RATE = 9.4          # «буын»/сек: дауыс жоқта бағалау үшін (≈150 сөз/мин, ElevenLabs қалыпты қарқыны)
@@ -66,12 +68,29 @@ def silences(p, noise="-35dB", d=0.22):
     return list(zip(starts, ends + [ffprobe_duration(p)] * (len(starts) - len(ends))))
 
 
+def pcm16k(p):
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(p), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+
+
 def whisper_words(p, model_name):
+    key = f"{p.name}:{p.stat().st_size}:{model_name}"
+    if WORDS_CACHE.exists():
+        c = json.loads(WORDS_CACHE.read_text("utf-8"))
+        if c.get("key") == key:
+            print(f"  whisper нәтижесі кэштен ({WORDS_CACHE.relative_to(ROOT)})")
+            return c["words"]
     try:
         from faster_whisper import WhisperModel
         model = WhisperModel(model_name, compute_type="int8")
-        segs, _ = model.transcribe(str(p), language="kk", word_timestamps=True, vad_filter=False)
-        return [{"w": w.word.strip(), "s": w.start, "e": w.end} for seg in segs for w in seg.words]
+        print(f"  faster-whisper ({model_name}) транскрипция… (CPU-да бірнеше минут)")
+        segs, _ = model.transcribe(pcm16k(p), language="kk", word_timestamps=True, vad_filter=False)
+        words = [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)} for seg in segs for w in seg.words]
+        WORDS_CACHE.parent.mkdir(exist_ok=True)
+        WORDS_CACHE.write_text(json.dumps({"key": key, "words": words}, ensure_ascii=False), "utf-8")
+        return words
     except Exception as e:  # noqa
         print(f"  faster-whisper қолжетімсіз ({type(e).__name__}: {e}); openai-whisper сынап көремін…")
     try:
@@ -126,6 +145,69 @@ def choose_boundaries(gaps, sents, t0, t1):
     return picks[::-1]
 
 
+def wsim(a, b):
+    from difflib import SequenceMatcher
+    a, b = norm(a), norm(b)
+    if not a or not b:
+        return 0.0
+    return SequenceMatcher(None, a, b).ratio()
+
+
+def align_words(words, sents):
+    """Мәтін сөздерін whisper сөздеріне Needleman–Wunsch арқылы теңестіру → сөйлем шекаралары, анкерлер."""
+    S = [(i, w) for i, s in enumerate(sents) for w in s["text"].split()]
+    W = words
+    n, m = len(S), len(W)
+    GAP = -0.45
+    import numpy as np
+    D = np.zeros((n + 1, m + 1)); P = np.zeros((n + 1, m + 1), np.int8)
+    D[:, 0] = np.arange(n + 1) * GAP; D[0, :] = np.arange(m + 1) * GAP; P[1:, 0] = 1; P[0, 1:] = 2
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            c = (D[i - 1, j - 1] + 2 * wsim(S[i - 1][1], W[j - 1]["w"]) - 1, D[i - 1, j] + GAP, D[i, j - 1] + GAP)
+            k = int(np.argmax(c)); D[i, j] = c[k]; P[i, j] = k
+    match = [None] * n
+    i, j = n, m
+    while i > 0 or j > 0:
+        k = P[i, j]
+        if i > 0 and j > 0 and k == 0:
+            match[i - 1] = j - 1; i -= 1; j -= 1
+        elif i > 0 and (j == 0 or k == 1):
+            i -= 1
+        else:
+            j -= 1
+    # әр сөйлемнің бірінші/соңғы теңестірілген сөзі
+    for si, sent in enumerate(sents):
+        idx = [k for k, (x, _) in enumerate(S) if x == si]
+        js = [match[k] for k in idx if match[k] is not None]
+        sent["_j0"], sent["_j1"] = (min(js), max(js)) if js else (None, None)
+        sent["wordTimes"] = {}
+        for a in sent.get("anchors", []):
+            k = next((k for k in idx if norm(S[k][1]) == norm(a) or S[k][1] == a), None)
+            if k is not None and match[k] is not None:
+                sent["wordTimes"][a] = round(W[match[k]]["s"], 3)
+    # бос сөйлемдер: көршілерінен интерполяция; шекараларды бірінші сөздің басына қою
+    for si, sent in enumerate(sents):
+        if sent["_j0"] is None:
+            prev = next((x["_j1"] for x in reversed(sents[:si]) if x["_j1"] is not None), 0)
+            sent["_j0"] = sent["_j1"] = min(prev + 1, m - 1)
+    for si, sent in enumerate(sents):
+        j0 = sent["_j0"]
+        if si > 0:  # теңестірілмеген бастапқы сөздер (сандар т.б.) — алдыңғы сөйлемнен кейінгі бірінші сөз
+            j0 = min(j0, sents[si - 1]["_j1"] + 1)
+        sent["start"] = round(W[j0]["s"], 3)
+        nxt = sents[si + 1]["_j0"] if si + 1 < len(sents) else None
+        e = W[sent["_j1"]]["e"]
+        if nxt is not None:
+            e = min(e, W[nxt]["s"])
+        sent["end"] = round(e, 3)
+
+
+def _cleanup(sents):
+    for s in sents:
+        s.pop("_j0", None); s.pop("_j1", None)
+
+
 def proportional_anchor(sent, word, start, end):
     words = sent["text"].split()
     target = norm(word)
@@ -138,7 +220,7 @@ def proportional_anchor(sent, word, start, end):
 
 
 def main():
-    model_name = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else "small"
+    model_name = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else "medium"
     sents = load()
     voice = next((p for p in VOICE_CANDIDATES if p.exists()), None)
     words = None
@@ -156,32 +238,32 @@ def main():
         words = whisper_words(voice, model_name) if "--no-whisper" not in sys.argv else None
         if words:
             method = "whisper"
-            gaps = [(a["e"], b["s"]) for a, b in zip(words, words[1:]) if b["s"] - a["e"] > 0.08]
-            t0, t1 = words[0]["s"], words[-1]["e"]
+            align_words(words, sents)
+            _cleanup(sents)
         else:
             method = "silencedetect"
             sil = silences(voice)
             t0 = sil[0][1] if sil and sil[0][0] < 0.05 else 0.0
             t1 = sil[-1][0] if sil and sil[-1][1] >= duration - 0.05 else duration
             gaps = [g for g in sil if g[0] > t0 + 0.1 and g[1] < t1 - 0.1]
-        picks = choose_boundaries(gaps, sents, t0, t1)
-        if picks is None:
-            print("  ⚠ үзілістер жеткіліксіз — буынға пропорционал бөлемін")
-            total = sum(s["syl"] for s in sents)
-            acc = 0
-            for s in sents:
-                s["start"] = round(t0 + (t1 - t0) * acc / total, 3)
-                acc += s["syl"]
-                s["end"] = round(t0 + (t1 - t0) * acc / total, 3)
-        else:
-            bounds = [t0] + [x for g in picks for x in g] + [t1]
-            for i, s in enumerate(sents):
-                s["start"], s["end"] = round(bounds[2 * i], 3), round(bounds[2 * i + 1], 3)
+            picks = choose_boundaries(gaps, sents, t0, t1)
+            if picks is None:
+                print("  ⚠ үзілістер жеткіліксіз — буынға пропорционал бөлемін")
+                total = sum(s["syl"] for s in sents)
+                acc = 0
+                for s in sents:
+                    s["start"] = round(t0 + (t1 - t0) * acc / total, 3)
+                    acc += s["syl"]
+                    s["end"] = round(t0 + (t1 - t0) * acc / total, 3)
+            else:
+                bounds = [t0] + [x for g in picks for x in g] + [t1]
+                for i, s in enumerate(sents):
+                    s["start"], s["end"] = round(bounds[2 * i], 3), round(bounds[2 * i + 1], 3)
     for s in sents:
         s["anchorTimes"] = {}
         for a in s.get("anchors", []):
-            t = None
-            if words:
+            t = s.get("wordTimes", {}).get(a)
+            if t is None and words:
                 inside = [w for w in words if s["start"] - 0.1 <= w["s"] <= s["end"]]
                 tgt = norm(a)
                 hit = next((w for w in inside if norm(w["w"]) and (norm(w["w"]).startswith(tgt[:5]) or tgt.startswith(norm(w["w"])[:5]))), None)
