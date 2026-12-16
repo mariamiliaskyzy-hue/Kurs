@@ -24,7 +24,8 @@ npm run render             # → out/tarih-pen-tagylym.mp4
 
 | Файл | Не болады |
 |---|---|
-| `audio/voice_raw.m4a` | Диктордың өз жазбасы. `prepare_audio.py` жеңіл өңдейді: 75 Гц highpass, шу азайту, 250 Гц «гуілді» азайту, 3.2 кГц анықтық, de-esser, жұмсақ компрессия, -16 LUFS → `public/audio/voice.m4a`. |
+| `audio/voice_tts.mp3` | ElevenLabs диктор дауысы (басымдық осыған): тек 60 Гц highpass, сәл анықтық, -16 LUFS → `public/audio/voice.m4a`. |
+| `audio/voice_raw.m4a` | Телефонмен жазылған дауыс (voice_tts жоқ болса). `prepare_audio.py` жеңіл өңдейді: 75 Гц highpass, шу азайту, 250 Гц «гуілді» азайту, 3.2 кГц анықтық, de-esser, жұмсақ компрессия, -16 LUFS → `public/audio/voice.m4a`. |
 | `script/narration.json` | Дауыстағы мәтін (сөйлемдер, анкер сөздер). `npm run align` → faster-whisper (medium) сөздерін мәтінмен Needleman–Wunsch арқылы теңестіреді → `src/timing.generated.json`. Whisper нәтижесі `script/whisper_words.json`-да сақталады. |
 | `audio/music.mp3` | Болса, сол қолданылады. |
 | әуен жоқ | Нәзік фортепиано синтезделеді (A минор / C мажор, арпеджио + сирек әуен, реверб) → `public/audio/music_piano.mp3`. Деңгей: дауыс жоқта -6 dB, диктор сөйлегенде -17 dB (ducking), соңында fade-out. |

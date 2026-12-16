@@ -156,17 +156,23 @@ VOICE_FX = ("highpass=f=75,afftdn=nr=10:nf=-45,equalizer=f=250:t=q:w=1.2:g=-2,"
             "loudnorm=I=-16:TP=-1.5:LRA=9,aresample=48000")
 
 
-def enhance_voice(src: Path, dst: Path):
+VOICE_FX_TTS = "highpass=f=60,equalizer=f=3000:t=q:w=1.2:g=1.5,loudnorm=I=-16:TP=-1.5:LRA=7,aresample=48000"
+
+
+def enhance_voice(src: Path, dst: Path, fx: str = VOICE_FX):
     """Дикторды жеңіл өңдеу: шу азайту, төменгі гуіл, анықтық (3 кГц), de-esser, компрессия, -16 LUFS."""
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", VOICE_FX,
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", fx,
                     "-ac", "1", "-c:a", "aac", "-b:a", "256k", str(dst)], check=True)
 
 
 def main():
     DST.mkdir(parents=True, exist_ok=True)
     man = {"voice": None, "music": None, "musicGenerated": False, "musicDb": -6, "duckDb": -17}
-    v = find("voice_raw")
-    if v:  # өңделмеген жазба → жеңіл өңдеу
+    v = find("voice_tts")
+    if v:  # ElevenLabs диктор: тек деңгей мен анықтық (шу азайту керек емес)
+        enhance_voice(v, DST / "voice.m4a", VOICE_FX_TTS)
+        man["voice"] = "audio/voice.m4a"
+    elif (v := find("voice_raw")):  # өңделмеген жазба → жеңіл өңдеу
         enhance_voice(v, DST / "voice.m4a")
         man["voice"] = "audio/voice.m4a"
     elif (v := find("voice")):
